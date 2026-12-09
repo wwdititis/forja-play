@@ -27,13 +27,22 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .chip.draw{background:#7a1a1a;color:#fff;border-color:#7a1a1a}
 #field{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}
 .area{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--mat)}
-#abf{flex:3;background:#35191f}
-#ald{flex:1;background:#302219}
-#low{flex:2;display:flex;min-height:0;min-width:0;border-top:2px solid var(--edge)}
+#abf{flex:3;background:#1a0c0f}
+#ald{flex:1;background:#180e08}
+#low{flex:2;display:flex;min-height:0;min-width:0;border-top:2px solid #000}
 .area h3{margin:0;padding:6px 10px 0;font-size:12px;font-weight:700;opacity:.75}
 .cards{flex:1;overflow:auto;padding:8px 10px 10px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px}
-#side{flex:none;display:flex;border-left:2px solid var(--edge)}
-#acz{flex:none;background:color-mix(in srgb,var(--mat),var(--accent) 16%)}
+#side{flex:none;display:flex;flex-direction:column;width:180px;min-height:0;border-left:2px solid #000}
+#aar{flex:1;background:var(--panel);border-bottom:2px solid #000;min-height:0}
+#aar .card{width:var(--artifact-w,72px);height:var(--artifact-h,100px)}
+#aar .card.tapped{margin:0 14px}
+#acz{max-height:55%;overflow:auto}
+.trash-last{grid-column:-2/-1}
+.counter-remove{display:flex;align-items:center;justify-content:center;gap:5px}
+.counter-remove svg{width:18px;height:18px}
+@media (max-width:899px){#side{width:110px}}
+@media (orientation:landscape) and (max-height:560px){#side{width:130px;--artifact-w:58px;--artifact-h:80px}}
+#acz{flex:none;background:var(--panel)}
 #acz .cards{flex:none;flex-wrap:nowrap;overflow:visible;padding:8px}
 .card{width:var(--cw);height:var(--ch);flex:none;border-radius:7px;border:1px solid var(--edge);background:var(--card);color:var(--cardtxt);padding:6px 5px;text-align:left;font-size:12.5px;font-weight:700;line-height:1.15;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.25);transition:transform .15s}
 .card span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
@@ -65,7 +74,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .untap{position:absolute;top:2px;right:6px;height:24px;padding:0 10px;border-radius:0;border:1px solid var(--edge);background:var(--bg);font-size:12px;font-weight:700;z-index:1}
 .untap:active{background:var(--accent);color:var(--onaccent)}
 .chip{flex:none;height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--edge);background:var(--bg);font-weight:700;white-space:nowrap}
-#bar .chip{border-radius:0}
+#bar .chip{border-radius:10px}
 .trash-act{display:grid;place-items:center}
 .trash-act svg{width:20px;height:20px}
 .chip.main{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
@@ -107,13 +116,13 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 #low{display:contents}
 
 #abf{flex:1.8}
-#ald{flex:1;border-top:0;border-left:2px solid var(--edge)}
+#ald{flex:1;border-top:0;border-left:2px solid #000}
 #sheet{max-height:92%}
 .grid{grid-template-columns:1fr 1fr 1fr}
 #toast{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 }
 @media (min-width:900px) and (hover:hover){
-#side{--cw:150px;--ch:210px}
+#side{--cw:150px;--ch:210px;width:190px}
 #side .card{font-size:17px;padding:12px}
 #acz .cards{padding:12px}
 #veil{background:transparent}
@@ -130,13 +139,6 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 .card.drag-source{opacity:.35}
 .drag-preview{position:fixed!important;z-index:100;pointer-events:none;opacity:.85;margin:0!important;transform:none!important}
 .drop-active{outline:2px dashed var(--accent);outline-offset:-3px}
-/* Battlefield and land cards: crop the artwork from the full card image. */
-.card.field-art{--cw:84px;--ch:72px;width:var(--cw);height:var(--ch)}
-.card.field-art.tapped{margin:6px -6px}
-.card.field-art .art-crop{position:absolute;inset:0;overflow:hidden;border-radius:6px;pointer-events:none}
-.card.field-art .art-crop img{inset:auto;left:calc(50% - 58.14px);top:-27%;width:116.28px;height:252%;max-width:none;object-fit:fill;border-radius:0}
-@media (orientation:landscape) and (max-height:560px){.card.field-art{--cw:66px;--ch:60px}.card.field-art.tapped{margin:3px -3px}.card.field-art .art-crop img{width:95.76px;left:calc(50% - 47.88px)}}
-
 /* Full card viewer and desktop hover shortcut */
 .card-view-shortcut{display:none;position:absolute;right:2px;top:2px;width:28px;height:28px;place-items:center;background:#161617e8;color:white;border:1px solid #777;border-radius:6px;z-index:3;cursor:zoom-in}
 .card.tapped .card-view-shortcut{transform:rotate(-90deg)}
@@ -148,6 +150,18 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 #cardViewer{position:fixed;inset:0;z-index:110;background:#000d;display:flex;align-items:center;justify-content:center;padding:36px 16px;cursor:zoom-out}
 #cardViewer img{max-width:94vw;max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:12px;cursor:zoom-out}
 #cardViewerClose{position:absolute;top:8px;right:12px;background:var(--panel);border:1px solid var(--edge);border-radius:50%;width:36px;height:36px;font-size:24px}
+
+/* Battlefield row includes the artifact and command zones; lands are separate. */
+#battleRow{flex:3;display:flex;min-height:0;min-width:0}
+#battleRow #abf{flex:1}
+#low{flex:2}
+/* Name labels overlay the bottom edge without changing card dimensions. */
+.card-name-label{position:absolute;left:0;right:0;bottom:0;padding:3px 2px;background:#000d;color:#fff;font-size:10px;line-height:1.15;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:0 0 6px 6px;pointer-events:none;z-index:1}
+.card b,.card i{z-index:2}
+
+@media (orientation:landscape) and (max-height:560px){#field{flex-direction:row}#battleRow{flex:2.8}#low{display:flex;flex:1;border-top:0}#ald{border-left:2px solid #000}}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){#abf,#ald{--cw:84px;--ch:117px}}
+
 </style>
 </head>
 <body>
@@ -160,12 +174,14 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
   <div id="turn"><button class="lb" data-t="undo" aria-label="Undo">↶</button><button class="lb" data-t="redo" aria-label="Redo">↷</button></div>
 </div>
 <div id="field">
+  <div id="battleRow">
   <section class="area" id="abf"><h3 id="lbBf">campo</h3><button class="untap" data-u="bf">VIRAR</button><div class="cards" id="bf"></div></section>
-  <div id="low"><section class="area" id="ald"><h3 id="lbLd">terrenos</h3><button class="untap" data-u="ld">VIRAR</button><div class="cards" id="ld"></div></section>
   <div id="side">
+    <section class="area" id="aar"><h3 id="lbAr">Artefatos</h3><button class="untap" data-u="ar">VIRAR</button><div class="cards" id="ar"></div></section>
     <section class="area" id="acz"><div class="cards" id="cz"></div></section>
     </div>
   </div>
+  <div id="low"><section class="area" id="ald"><h3 id="lbLd">terrenos</h3><button class="untap" data-u="ld">VIRAR</button><div class="cards" id="ld"></div></section></div>
 </div>
 <button id="hint" title="Outras opções" aria-label="More menu"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l8-4 8 4"/><path d="M3 11l8-4 8 4"/></svg></button>
 <div id="bar">
@@ -184,7 +200,7 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 <script>
 var $=function(s){return document.querySelector(s)};
 var S=null,hist=[],uid=0,libN=5,px=0,py=0,tapT=0,tapId=0,redo=[],IMG={},BAD={},CURDECK=null,GH_REPO='';
-var NAMES={lib:'deck',gy:'cemitério',ex:'exílio',hand:'mão',bf:'campo',ld:'terrenos',tr:'lixo',cz:'commando'};
+var NAMES={lib:'deck',gy:'cemitério',ex:'exílio',hand:'mão',bf:'campo',ld:'terrenos',ar:'artefatos',tr:'lixo',cz:'commando'};
 var SAMPLE="3 Lightning Bolt\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lava Spike\n4 Rift Bolt\n4 Skullcrack\n4 Boros Charm\n4 Searing Blaze\n4 Light Up the Stage\n20 Mountain";
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -264,30 +280,32 @@ function deckSheet(){
 function mk(name){var o={id:++uid,name:name},u=imgFor(name);if(u)o.img=u;return o}
 function snap(){redo=[];hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()}
 function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){e.style.display='none'},2200)}
-function newGame(names){S={lib:shuffle(names.map(mk)),hand:[],bf:[],ld:[],tr:[],gy:[],ex:[],cz:(names.cmd||[]).map(function(n){var c=mk(n);c.cmd=1;return c}),life:40,turn:1,mull:0};hist=[];redo=[];draw(7,1);render()}
+function newGame(names){S={lib:shuffle(names.map(mk)),hand:[],bf:[],ld:[],ar:[],tr:[],gy:[],ex:[],cz:(names.cmd||[]).map(function(n){var c=mk(n);c.cmd=1;return c}),life:40,turn:1,mull:0};hist=[];redo=[];draw(7,1);render()}
 function draw(n,quiet){for(var i=0;i<n;i++){if(!S.lib.length){if(!quiet)toast('Deck vazio');break}S.hand.push(S.lib.shift())}}
 function find(id){for(var z in NAMES){var a=S[z],i=a.findIndex(function(c){return c.id==id});if(i>-1)return{c:a[i],z:z,i:i}}}
 function mv(c,from,to,pos){var a=S[from];a.splice(a.indexOf(c),1);
-  var inP=to==='bf'||to==='ld';
+  var inP=to==='bf'||to==='ld'||to==='ar';
   if(c.token&&!inP)return;
   c.tapped=false;if(!inP){c.n=0;c.pt=''}
   if((to==='lib'&&pos==='top')||(to==='bf'&&c.cmd))S[to].unshift(c);else S[to].push(c)}
 function cmdCards(){var o=[];for(var z in NAMES)S[z].forEach(function(c){if(c.cmd)o.push(c)});return o.sort(function(a,b){return a.id-b.id})}
-function untapAll(){S.bf.concat(S.ld).forEach(function(c){c.tapped=false})}
+function untapAll(){S.bf.concat(S.ld,S.ar).forEach(function(c){c.tapped=false})}
 function render(){
   $('#life').textContent=S.life;
-  ['bf','ld'].forEach(function(z){var b=document.querySelector('[data-u="'+z+'"]');b.textContent=S[z].length&&S[z].every(function(c){return c.tapped})?'DESVIRAR':'VIRAR';b.disabled=!S[z].length});
-  $('#bf').innerHTML=S.bf.length?S.bf.map(function(c){return card(c,'bf')}).join(''):'<p class="empty">Clique em uma carta, depois "> campo", para movê-la aqui.</p>';
-  $('#ld').innerHTML=S.ld.length?S.ld.map(function(c){return card(c,'ld')}).join(''):'<p class="empty">Clique em uma carta, depois "> terrenos", para movê-la aqui.</p>';
+  ['bf','ld','ar'].forEach(function(z){var b=document.querySelector('[data-u="'+z+'"]');b.textContent=S[z].length&&S[z].every(function(c){return c.tapped})?'DESVIRAR':'VIRAR';b.disabled=!S[z].length});
+  $('#bf').innerHTML=S.bf.length?S.bf.map(function(c){return card(c,'bf')}).join(''):'<p class="empty">Arraste cartas para cá.</p>';
+  $('#ld').innerHTML=S.ld.length?S.ld.map(function(c){return card(c,'ld')}).join(''):'<p class="empty">Arraste terrenos para cá.</p>';
   $('#lbBf').textContent='Campo de batalha · '+S.bf.length;$('#lbLd').textContent='Terrenos · '+S.ld.length;
-  var cm=cmdCards();$('#side').style.display=cm.length?'':'none';
+  $('#ar').innerHTML=S.ar.length?S.ar.map(function(c){return card(c,'ar')}).join(''):'<p class="empty">Arraste artefatos</p>';
+  $('#lbAr').textContent='Artefatos · '+S.ar.length;
+  var cm=cmdCards();$('#acz').style.display=cm.length?'':'none';
   $('#cz').innerHTML=cm.map(function(c){return card(c,'cz',S.cz.indexOf(c)<0)}).join('');
   
   
   $('#hand').innerHTML=S.hand.length?S.hand.map(function(c){return card(c,'hand')}).join(''):'<p class="empty">Mão vazia</p>';
   $('#cLib').textContent='deck '+S.lib.length;$('#cGy').textContent='cemitério '+S.gy.length;$('#cEx').textContent='exílio '+S.ex.length}
 var MAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>';
-function card(c,z,g){var field=z==='bf'||z==='ld';return '<button class="card'+(field?' field-art':'')+(g?' ghost':'')+(c.tapped&&!g?' tapped':'')+(c.token?' token':'')+(im(c)?' hasimg':'')+'" data-z="'+z+'" data-id="'+c.id+'"><span>'+esc(c.name)+'</span>'+(im(c)?(field?'<div class="art-crop">':'')+'<img src="'+esc(im(c))+'" alt="" draggable="false">'+(field?'</div>':''):'')+(im(c)?'<div class="card-view-shortcut" title="Visualizar carta">'+MAG+'</div>':'')+(!g&&c.pt?'<i>'+esc(c.pt)+'</i>':'')+(!g&&c.n?'<b>x'+c.n+'</b>':'')+'</button>'}
+function card(c,z,g){return '<button class="card'+(g?' ghost':'')+(c.tapped&&!g?' tapped':'')+(c.token?' token':'')+(im(c)?' hasimg':'')+'" data-z="'+z+'" data-id="'+c.id+'"><span>'+esc(c.name)+'</span>'+(im(c)?'<img src="'+esc(im(c))+'" alt="" draggable="false">':'')+'<div class="card-name-label">'+esc(c.name)+'</div>'+(im(c)?'<div class="card-view-shortcut" title="Visualizar carta">'+MAG+'</div>':'')+(!g&&c.pt?'<i>'+esc(c.pt)+'</i>':'')+(!g&&c.n?'<b>x'+c.n+'</b>':'')+'</button>'}
 function place(){var s=$('#sheet');
   if(!matchMedia('(min-width:900px) and (hover:hover)').matches){s.style.left=s.style.top='';return}
   var W=innerWidth,H=innerHeight,w=s.offsetWidth,h=s.offsetHeight,x=(px||W/2)+8,y=(py||H/2)+8;
@@ -302,25 +320,21 @@ function closeViewer(){$('#cardViewer').hidden=true;$('#cardViewer img').removeA
 $('#cardViewer').addEventListener('click',function(e){closeViewer()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#cardViewer').hidden){e.preventDefault();closeViewer()}});
 function viewAct(c){acts.push(function(){viewCard(c)});return '<button class="act view-act" title="Visualizar carta" aria-label="Visualizar carta" data-a="'+(acts.length-1)+'">'+MAG+'</button>'}
+var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
 function cardSheet(c,z,back){acts=[];var h='<div class="grid">';
-  if(c.cmd&&z!=='bf'&&z!=='ld'&&z!=='hand'){
-    h+=viewAct(c);
-    if(z==='cz'){h+=actBtn('> campo',function(){run(function(){mv(c,z,'bf')})},'p');h+=actBtn('> exílio',function(){run(function(){mv(c,z,'ex')})});h+=actBtn('> cemitério',function(){run(function(){mv(c,z,'gy')})})}
-    else{h+=actBtn('> z. de comando',function(){run(function(){mv(c,z,'cz')})},'p');h+=actBtn('> campo',function(){run(function(){mv(c,z,'bf')})})}
-    sheet(c.name,h+'</div>');return}
-  if(z==='bf'||z==='ld'){
-    h+='<div class="tap-view-row">'+actBtn(c.tapped?'DESVIRAR':'VIRAR',function(){run(function(){c.tapped=!c.tapped})},'p')+viewAct(c)+'</div>';
+  h+=viewAct(c);
+  if(['bf','ld','ar'].indexOf(z)>=0){
     h+=actBtn('+ x1',function(){run(function(){c.n=(c.n||0)+1})});
-    h+=actBtn('excluir x1',function(){run(function(){c.n=(c.n||0)-1})});
+    acts.push(function(){run(function(){c.n=(c.n||0)-1})});
+    h+='<button class="act counter-remove" title="Excluir x1" aria-label="Excluir x1" data-a="'+(acts.length-1)+'">'+TRASH+' x1</button>';
     h+=actBtn('+1/+1',function(){ptSheet(c)});
     h+=actBtn('cópia',function(){run(function(){var k=mk(c.name);k.token=1;S[z].push(k)})});
-  h+=actBtn(z==='ld'?'> campo':'> terrenos',function(){run(function(){mv(c,z,z==='ld'?'bf':'ld')})});
-  }else if(z==='hand'){h+='<div class="hand-action-row">'+actBtn('> campo',function(){run(function(){mv(c,z,'bf')})},'p')+actBtn('> terrenos',function(){run(function(){mv(c,z,'ld')})},'p')+viewAct(c)+'</div>';}else{h+=viewAct(c);h+=actBtn('> campo',function(){run(function(){mv(c,z,'bf')})},'p');h+=actBtn('> terrenos',function(){run(function(){mv(c,z,'ld')})},'p')}
-  [['hand','> mão'],['gy','> cemitério'],['ex','> exílio']].concat(c.cmd?[['cz','To command zone']]:[]).forEach(function(d){if(d[0]!==z)h+=actBtn(d[1],function(){run(function(){mv(c,z,d[0])})})});
+  }
+  [['hand','> mão'],['gy','> cemitério'],['ex','> exílio']].concat(c.cmd?[['cz','> z. de comando']]:[]).forEach(function(d){if(d[0]!==z)h+=actBtn(d[1],function(){run(function(){mv(c,z,d[0])})})});
   h+=actBtn('> topo deck',function(){run(function(){mv(c,z,'lib','top')})});
   h+=actBtn('> final deck',function(){run(function(){mv(c,z,'lib','bottom')})});
   if(c.token)h+=actBtn('deletar token',function(){run(function(){mv(c,z,'gy')})},'d');
-  if(z!=='tr'){acts.push(function(){run(function(){mv(c,z,'tr')})});h+='<button class="act d trash-act" title="Mover para o lixo" aria-label="Mover para o lixo" data-a="'+(acts.length-1)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>'}
+  if(z!=='tr'){acts.push(function(){run(function(){mv(c,z,'tr')})});h+='<button class="act d trash-act trash-last" title="Mover para o lixo" aria-label="Mover para o lixo" data-a="'+(acts.length-1)+'">'+TRASH+'</button>'}
   sheet(c.name,h+'</div>')}
 function zoneSheet(z){var a=S[z].slice(),note='';
   if(z==='lib'){acts=[];var h='<div class="seg">';[1,3,5,10,0].forEach(function(n){h+='<button class="chip'+(libN===n?' on':'')+'" data-n="'+n+'">'+(n||'All')+'</button>'});h+='</div>';
@@ -328,7 +342,7 @@ function zoneSheet(z){var a=S[z].slice(),note='';
   sheet(NAMES[z]+' ('+S[z].length+')',note+(a.length?a.map(function(c){return '<button class="row" data-z="'+z+'" data-id="'+c.id+'" data-from="zone">'+esc(c.name)+'</button>'}).join(''):'<p class="empty">Empty</p>'))}
 function moreSheet(){acts=[];var h='<div class="grid">';
   h+=actBtn('embaralhar deck',function(){run(function(){shuffle(S.lib)});toast('Deck embaralhado')});
-  h+=actBtn('mulligan',function(){run(function(){var all=S.lib.concat(S.hand,S.bf,S.ld,S.tr,S.gy,S.ex,S.cz);S.cz=all.filter(function(c){return c.cmd});S.lib=all.filter(function(c){return!c.token&&!c.cmd});S.hand=[];S.bf=[];S.ld=[];S.tr=[];S.gy=[];S.ex=[];shuffle(S.lib);S.mull++;draw(7,1)});toast('Put '+S.mull+' on the bottom (tap card, Library bottom)')});
+  h+=actBtn('mulligan',function(){run(function(){var all=S.lib.concat(S.hand,S.bf,S.ld,S.ar,S.tr,S.gy,S.ex,S.cz);S.cz=all.filter(function(c){return c.cmd});S.lib=all.filter(function(c){return!c.token&&!c.cmd});S.hand=[];S.bf=[];S.ld=[];S.ar=[];S.tr=[];S.gy=[];S.ex=[];shuffle(S.lib);S.mull++;draw(7,1)});toast('Put '+S.mull+' on the bottom (tap card, Library bottom)')});
   h+=actBtn('olhar 3 do topo',function(){libN=3;zoneSheet('lib')});
   h+=actBtn('+ token',tokenSheet);
   h+=actBtn('lixo ('+S.tr.length+')',function(){zoneSheet('tr')});
@@ -363,7 +377,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.l){snap();S.life+=+t.dataset.l;render();return}
   if(t.dataset.n!==undefined){libN=+t.dataset.n;zoneSheet('lib');return}
   if(t.dataset.id){var f=find(t.dataset.id);if(!f)return;
-    if(t.dataset.from!=='zone'&&(f.z==='bf'||f.z==='ld')&&!t.classList.contains('ghost')){
+    if(t.dataset.from!=='zone'&&(['bf','ld','ar'].indexOf(f.z)>=0)&&!t.classList.contains('ghost')){
       if(tapT&&tapId===f.c.id){clearTimeout(tapT);tapT=0;snap();f.c.tapped=!f.c.tapped;render();return}
       clearTimeout(tapT);tapId=f.c.id;tapT=setTimeout(function(){tapT=0;var g=find(tapId);if(g)cardSheet(g.c,g.z)},260);return}
     cardSheet(f.c,f.z);return}
@@ -390,18 +404,18 @@ dragScroll($('#hand'));dragScroll($('#bar'));
 // Pointer-based dragging supports mouse and touch; cards snap into their destination.
 (function(){
   var d=null, suppress=0;
-  function target(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest('#abf,#ald,#acz,#hand,#cLib,#cGy,#cEx')}
-  function zone(el){return el&&({abf:'bf',ald:'ld',acz:'cz',hand:'hand',cLib:'lib',cGy:'gy',cEx:'ex'})[el.id]}
+  function target(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest('#abf,#ald,#aar,#acz,#hand,#cLib,#cGy,#cEx')}
+  function zone(el){return el&&({abf:'bf',ald:'ld',aar:'ar',acz:'cz',hand:'hand',cLib:'lib',cGy:'gy',cEx:'ex'})[el.id]}
   function allowed(f,z){return z&&!(z==='cz'&&!f.c.cmd)}
   function clear(){if(!d)return;if(d.preview)d.preview.remove();d.el.classList.remove('drag-source');if(d.over)d.over.classList.remove('drop-active');d=null}
-  document.addEventListener('pointerdown',function(e){var el=e.target.closest('.card:not(.ghost)');if(!el||e.button!==0||!e.isPrimary||e.target.closest('b,i,.card-view-shortcut'))return;d={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,cardId:el.dataset.id};});
+  document.addEventListener('pointerdown',function(e){var el=e.target.closest('.card:not(.ghost),.row[data-id]');if(!el||e.button!==0||!e.isPrimary||e.target.closest('b,i,.card-view-shortcut'))return;d={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,cardId:el.dataset.id};});
   document.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;if(!d.preview){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;clearTimeout(tapT);tapT=0;var r=d.el.getBoundingClientRect();d.preview=d.el.cloneNode(true);d.preview.classList.add('drag-preview');d.preview.style.width=d.el.offsetWidth+'px';d.preview.style.height=d.el.offsetHeight+'px';document.body.appendChild(d.preview);d.el.classList.add('drag-source');}e.preventDefault();d.preview.style.left=(e.clientX-d.el.offsetWidth/2)+'px';d.preview.style.top=(e.clientY-d.el.offsetHeight/2)+'px';var el=target(e.clientX,e.clientY),f=find(d.cardId);if(d.over)d.over.classList.remove('drop-active');d.over=f&&allowed(f,zone(el))?el:null;if(d.over)d.over.classList.add('drop-active');},{passive:false});
   document.addEventListener('pointerup',function(e){if(!d||e.pointerId!==d.id)return;if(!d.preview){clear();return}var f=find(d.cardId),el=target(e.clientX,e.clientY),z=zone(el),hit=document.elementFromPoint(e.clientX,e.clientY),other=hit&&hit.closest('.card:not(.ghost)');clear();suppress=Date.now()+400;if(!f||!allowed(f,z))return;if(f.z===z){var a=S[z],i=other?a.findIndex(function(c){return c.id==other.dataset.id}):a.length-1;if(i<0||i===f.i)return;snap();a.splice(f.i,1);a.splice(i,0,f.c)}else{snap();mv(f.c,f.z,z,z==='lib'?'top':undefined)}render();});
   document.addEventListener('pointercancel',clear);window.addEventListener('blur',clear);
   document.addEventListener('click',function(e){if(Date.now()<suppress){e.preventDefault();e.stopImmediatePropagation();suppress=0}},true);
 })();
 
-document.addEventListener('error',function(e){var el=e.target;if(el&&el.tagName==='IMG'&&el.closest('#cardViewer')){closeViewer();toast('Imagem indisponível');return}if(el&&el.tagName==='IMG'){BAD[el.getAttribute('src')]=1;var c=el.closest('.card');if(c)c.classList.remove('hasimg');if(el.parentElement.classList.contains('art-crop'))el.parentElement.remove();else el.remove()}},true);
+document.addEventListener('error',function(e){var el=e.target;if(el&&el.tagName==='IMG'&&el.closest('#cardViewer')){closeViewer();toast('Imagem indisponível');return}if(el&&el.tagName==='IMG'){BAD[el.getAttribute('src')]=1;var c=el.closest('.card');if(c)c.classList.remove('hasimg');el.remove()}},true);
 var d=store('deck'),fo=store('folder');
 if(LOCAL){CURDECK=parse(d||SAMPLE);newGame(CURDECK);deckSheet()}
 else if(fo){newGame(parse(d||SAMPLE));loadFolder(fo).then(function(){newGame(CURDECK)}).catch(function(){toast('Não foi possível carregar a lista de deck '+fo)})}
