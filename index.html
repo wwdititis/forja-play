@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Deck Playtest</title>
+<title>Forja Play v1.0</title>
 <meta name="claude:search" content="A mobile-first solo goldfish playtester for trading card game decks. Paste a decklist, draw a hand, play cards to separate battlefield and land areas plus a commander slot in a landscape-friendly layout, tap them, track life, and move cards between library, graveyard and exile. Similar to the ManaBox offline playtest.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap" rel="stylesheet">
@@ -134,22 +134,19 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
   <div id="turn"><button class="lb" data-t="undo" aria-label="Undo">↶</button><button class="lb" data-t="redo" aria-label="Redo">↷</button></div>
 </div>
 <div id="field">
-  <section class="area" id="abf"><h3 id="lbBf">Battlefield</h3><button class="untap" data-u="bf">Untap</button><div class="cards" id="bf"></div></section>
-  <div id="low"><section class="area" id="ald"><h3 id="lbLd">Lands</h3><button class="untap" data-u="ld">Untap</button><div class="cards" id="ld"></div></section>
+  <section class="area" id="abf"><h3 id="lbBf">campo</h3><button class="untap" data-u="bf">VIRAR</button><div class="cards" id="bf"></div></section>
+  <div id="low"><section class="area" id="ald"><h3 id="lbLd">terrenos</h3><button class="untap" data-u="ld">DESVIRAR</button><div class="cards" id="ld"></div></section>
   <div id="side">
     <section class="area" id="acz"><div class="cards" id="cz"></div></section>
     </div>
   </div>
 </div>
-<button id="hint" aria-label="More menu"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l8-4 8 4"/><path d="M3 11l8-4 8 4"/></svg><span>Click for more</span></button>
+<button id="hint" title="Outras opções" aria-label="More menu"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l8-4 8 4"/><path d="M3 11l8-4 8 4"/></svg></button>
 <div id="bar">
   <button class="chip draw" data-t="draw">+1 card</button>
-  
-  
-  
-  <button class="chip" data-t="lib" id="cLib">Library</button>
-  <button class="chip" data-t="gy" id="cGy">Graveyard</button>
-  <button class="chip" data-t="ex" id="cEx">Exile</button>
+  <button class="chip" data-t="lib" id="cLib">deck</button>
+  <button class="chip" data-t="gy" id="cGy">cemitério</button>
+  <button class="chip" data-t="ex" id="cEx">exílio</button>
   
   <!-- more removed -->
 </div>
@@ -160,8 +157,8 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 <script>
 var $=function(s){return document.querySelector(s)};
 var S=null,hist=[],uid=0,libN=5,px=0,py=0,tapT=0,tapId=0,redo=[],IMG={},BAD={},CURDECK=null,GH_REPO='';
-var NAMES={lib:'Library',gy:'Graveyard',ex:'Exile',hand:'Hand',bf:'Battlefield',ld:'Lands',tr:'Trash',cz:'Command zone'};
-var SAMPLE="4 Lightning Bolt\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lava Spike\n4 Rift Bolt\n4 Skullcrack\n4 Boros Charm\n4 Searing Blaze\n4 Light Up the Stage\n20 Mountain";
+var NAMES={lib:'deck',gy:'cemitério',ex:'exílio',hand:'mão',bf:'campo',ld:'terrenos',tr:'lixo',cz:'commando'};
+var SAMPLE="3 Lightning Bolt\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lava Spike\n4 Rift Bolt\n4 Skullcrack\n4 Boros Charm\n4 Searing Blaze\n4 Light Up the Stage\n20 Mountain";
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function parse(t){var out=[],m;out.cmd=[];
@@ -208,7 +205,7 @@ function mk(name){var o={id:++uid,name:name},u=imgFor(name);if(u)o.img=u;return 
 function snap(){redo=[];hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()}
 function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){e.style.display='none'},2200)}
 function newGame(names){S={lib:shuffle(names.map(mk)),hand:[],bf:[],ld:[],tr:[],gy:[],ex:[],cz:(names.cmd||[]).map(function(n){var c=mk(n);c.cmd=1;return c}),life:names.cmd&&names.cmd.length?40:20,turn:1,mull:0};hist=[];redo=[];draw(7,1);render()}
-function draw(n,quiet){for(var i=0;i<n;i++){if(!S.lib.length){if(!quiet)toast('Library is empty');break}S.hand.push(S.lib.shift())}}
+function draw(n,quiet){for(var i=0;i<n;i++){if(!S.lib.length){if(!quiet)toast('Deck vazio');break}S.hand.push(S.lib.shift())}}
 function find(id){for(var z in NAMES){var a=S[z],i=a.findIndex(function(c){return c.id==id});if(i>-1)return{c:a[i],z:z,i:i}}}
 function mv(c,from,to,pos){var a=S[from];a.splice(a.indexOf(c),1);
   var inP=to==='bf'||to==='ld';
@@ -219,15 +216,15 @@ function cmdCards(){var o=[];for(var z in NAMES)S[z].forEach(function(c){if(c.cm
 function untapAll(){S.bf.concat(S.ld).forEach(function(c){c.tapped=false})}
 function render(){
   $('#life').textContent=S.life;
-  $('#bf').innerHTML=S.bf.length?S.bf.map(function(c){return card(c,'bf')}).join(''):'<p class="empty">Nothing here yet. Tap a card in your hand, then To battlefield.</p>';
-  $('#ld').innerHTML=S.ld.length?S.ld.map(function(c){return card(c,'ld')}).join(''):'<p class="empty">No lands yet. Tap a card in your hand, then To land.</p>';
-  $('#lbBf').textContent='Battlefield · '+S.bf.length;$('#lbLd').textContent='Lands · '+S.ld.length;
+  $('#bf').innerHTML=S.bf.length?S.bf.map(function(c){return card(c,'bf')}).join(''):'<p class="empty">Clique em uma carta, depois "> campo", para movê-la aqui.</p>';
+  $('#ld').innerHTML=S.ld.length?S.ld.map(function(c){return card(c,'ld')}).join(''):'<p class="empty">Clique em uma carta, depois "> terrenos", para movê-la aqui.</p>';
+  $('#lbBf').textContent='Campo de batalha · '+S.bf.length;$('#lbLd').textContent='Terrenos · '+S.ld.length;
   var cm=cmdCards();$('#side').style.display=cm.length?'':'none';
   $('#cz').innerHTML=cm.map(function(c){return card(c,'cz',S.cz.indexOf(c)<0)}).join('');
   
   
-  $('#hand').innerHTML=S.hand.length?S.hand.map(function(c){return card(c,'hand')}).join(''):'<p class="empty">Hand is empty</p>';
-  $('#cLib').textContent='Library '+S.lib.length;$('#cGy').textContent='Graveyard '+S.gy.length;$('#cEx').textContent='Exile '+S.ex.length}
+  $('#hand').innerHTML=S.hand.length?S.hand.map(function(c){return card(c,'hand')}).join(''):'<p class="empty">Mão vazia</p>';
+  $('#cLib').textContent='deck '+S.lib.length;$('#cGy').textContent='cemitério '+S.gy.length;$('#cEx').textContent='exílio '+S.ex.length}
 function card(c,z,g){return '<button class="card'+(g?' ghost':'')+(c.tapped&&!g?' tapped':'')+(c.token?' token':'')+(im(c)?' hasimg':'')+'" data-z="'+z+'" data-id="'+c.id+'"><span>'+esc(c.name)+'</span>'+(im(c)?'<img src="'+esc(im(c))+'" alt="" draggable="false">':'')+(!g&&c.pt?'<i>'+esc(c.pt)+'</i>':'')+(!g&&c.n?'<b>x'+c.n+'</b>':'')+'</button>'}
 function place(){var s=$('#sheet');
   if(!matchMedia('(min-width:900px) and (hover:hover)').matches){s.style.left=s.style.top='';return}
@@ -240,46 +237,46 @@ function actBtn(label,fn,cls){acts.push(fn);return '<button class="act '+(cls||'
 function run(fn,keep){snap();fn();if(!keep)close();render()}
 function cardSheet(c,z,back){acts=[];var h='<div class="grid">';
   if(c.cmd&&z!=='bf'){
-    if(z==='cz'){h+=actBtn('To battlefield',function(){run(function(){mv(c,z,'bf')})},'p');h+=actBtn('To exile',function(){run(function(){mv(c,z,'ex')})});h+=actBtn('To graveyard',function(){run(function(){mv(c,z,'gy')})})}
-    else{h+=actBtn('To command zone',function(){run(function(){mv(c,z,'cz')})},'p');h+=actBtn('To battlefield',function(){run(function(){mv(c,z,'bf')})})}
+    if(z==='cz'){h+=actBtn('> campo',function(){run(function(){mv(c,z,'bf')})},'p');h+=actBtn('> exílio',function(){run(function(){mv(c,z,'ex')})});h+=actBtn('> cemitério',function(){run(function(){mv(c,z,'gy')})})}
+    else{h+=actBtn('> z. de comando',function(){run(function(){mv(c,z,'cz')})},'p');h+=actBtn('> campo',function(){run(function(){mv(c,z,'bf')})})}
     sheet(c.name,h+'</div>');return}
   if(z==='bf'||z==='ld'){
-    h+=actBtn(c.tapped?'Untap':'Tap',function(){run(function(){c.tapped=!c.tapped})},'p');
-    h+=actBtn('Add counter',function(){run(function(){c.n=(c.n||0)+1})});
-    h+=actBtn('Remove counter',function(){run(function(){c.n=(c.n||0)-1})});
-    h+=actBtn('Set +1/+1',function(){ptSheet(c)});
-    h+=actBtn('Make a copy',function(){run(function(){var k=mk(c.name);k.token=1;S[z].push(k)})});
-  h+=actBtn(z==='ld'?'To battlefield':'To land',function(){run(function(){mv(c,z,z==='ld'?'bf':'ld')})});
-  }else{h+=actBtn('To battlefield',function(){run(function(){mv(c,z,'bf')})},'p');h+=actBtn('To land',function(){run(function(){mv(c,z,'ld')})},'p')}
-  [['hand','To hand'],['gy','To graveyard'],['ex','To exile'],['tr','To trash']].concat(c.cmd?[['cz','To command zone']]:[]).forEach(function(d){if(d[0]!==z)h+=actBtn(d[1],function(){run(function(){mv(c,z,d[0])})})});
-  h+=actBtn('Library top',function(){run(function(){mv(c,z,'lib','top')})});
-  h+=actBtn('Library bottom',function(){run(function(){mv(c,z,'lib','bottom')})});
-  if(c.token)h+=actBtn('Remove token',function(){run(function(){mv(c,z,'gy')})},'d');
+    h+=actBtn(c.tapped?'DESVIRAR':'VIRAR',function(){run(function(){c.tapped=!c.tapped})},'p');
+    h+=actBtn('+ x1',function(){run(function(){c.n=(c.n||0)+1})});
+    h+=actBtn('excluir x1',function(){run(function(){c.n=(c.n||0)-1})});
+    h+=actBtn('+1/+1',function(){ptSheet(c)});
+    h+=actBtn('cópia',function(){run(function(){var k=mk(c.name);k.token=1;S[z].push(k)})});
+  h+=actBtn(z==='ld'?'> campo':'> terrenos',function(){run(function(){mv(c,z,z==='ld'?'bf':'ld')})});
+  }else{h+=actBtn('> campo',function(){run(function(){mv(c,z,'bf')})},'p');h+=actBtn('> terrenos',function(){run(function(){mv(c,z,'ld')})},'p')}
+  [['hand','> mão'],['gy','> cemitério'],['ex','> exílio'],['tr','> lixo']].concat(c.cmd?[['cz','To command zone']]:[]).forEach(function(d){if(d[0]!==z)h+=actBtn(d[1],function(){run(function(){mv(c,z,d[0])})})});
+  h+=actBtn('> topo deck',function(){run(function(){mv(c,z,'lib','top')})});
+  h+=actBtn('> final deck',function(){run(function(){mv(c,z,'lib','bottom')})});
+  if(c.token)h+=actBtn('deletar token',function(){run(function(){mv(c,z,'gy')})},'d');
   sheet(c.name,h+'</div>')}
 function zoneSheet(z){var a=S[z].slice(),note='';
   if(z==='lib'){acts=[];var h='<div class="seg">';[1,3,5,10,0].forEach(function(n){h+='<button class="chip'+(libN===n?' on':'')+'" data-n="'+n+'">'+(n||'All')+'</button>'});h+='</div>';
     if(libN)a=a.slice(0,libN);note=h}
   sheet(NAMES[z]+' ('+S[z].length+')',note+(a.length?a.map(function(c){return '<button class="row" data-z="'+z+'" data-id="'+c.id+'" data-from="zone">'+esc(c.name)+'</button>'}).join(''):'<p class="empty">Empty</p>'))}
 function moreSheet(){acts=[];var h='<div class="grid">';
-  h+=actBtn('Shuffle library',function(){run(function(){shuffle(S.lib)});toast('Library shuffled')});
-  h+=actBtn('Mulligan',function(){run(function(){var all=S.lib.concat(S.hand,S.bf,S.ld,S.tr,S.gy,S.ex,S.cz);S.cz=all.filter(function(c){return c.cmd});S.lib=all.filter(function(c){return!c.token&&!c.cmd});S.hand=[];S.bf=[];S.ld=[];S.tr=[];S.gy=[];S.ex=[];shuffle(S.lib);S.mull++;draw(7,1)});toast('Put '+S.mull+' on the bottom (tap card, Library bottom)')});
-  h+=actBtn('Look at top 3',function(){libN=3;zoneSheet('lib')});
-  h+=actBtn('Add token',tokenSheet);
-  h+=actBtn('Trash ('+S.tr.length+')',function(){zoneSheet('tr')});
+  h+=actBtn('embaralhar deck',function(){run(function(){shuffle(S.lib)});toast('Deck embaralhado')});
+  h+=actBtn('mulligan',function(){run(function(){var all=S.lib.concat(S.hand,S.bf,S.ld,S.tr,S.gy,S.ex,S.cz);S.cz=all.filter(function(c){return c.cmd});S.lib=all.filter(function(c){return!c.token&&!c.cmd});S.hand=[];S.bf=[];S.ld=[];S.tr=[];S.gy=[];S.ex=[];shuffle(S.lib);S.mull++;draw(7,1)});toast('Put '+S.mull+' on the bottom (tap card, Library bottom)')});
+  h+=actBtn('olhar 3 do topo',function(){libN=3;zoneSheet('lib')});
+  h+=actBtn('+ token',tokenSheet);
+  h+=actBtn('lixo ('+S.tr.length+')',function(){zoneSheet('tr')});
   
-  h+=actBtn('Edit deck',deckSheet);
-  h+=actBtn('Restart game',function(){close();newGame(CURDECK||parse(SAMPLE))},'d');
-  sheet('More',h+'</div>')}
-function ptSheet(c){sheet('Set +1/+1','<input type="text" id="pn" value="'+esc(c.pt||'1/1')+'" maxlength="9" placeholder="3/3 or +1/+1"><div class="grid"><button class="act p" id="ps">Save label</button><button class="act" id="pc">Clear label</button></div>');
+  h+=actBtn('editar deck',deckSheet);
+  h+=actBtn('Nova partida',function(){close();newGame(CURDECK||parse(SAMPLE))},'d');
+  sheet('Outras opções',h+'</div>')}
+function ptSheet(c){sheet('+1/+1','<input type="text" id="pn" value="'+esc(c.pt||'1/1')+'" maxlength="9" placeholder="3/3 or +1/+1"><div class="grid"><button class="act p" id="ps">ok</button><button class="act" id="pc">remover</button></div>');
   $('#ps').onclick=function(){run(function(){c.pt=$('#pn').value.trim()})};
   $('#pc').onclick=function(){run(function(){c.pt=''})}}
-function tokenSheet(){sheet('Add token','<input type="text" id="tn" value="Token" maxlength="40"><div class="grid"><button class="act p" id="tok">Add to battlefield</button></div>');
+function tokenSheet(){sheet('Add token','<input type="text" id="tn" value="Token" maxlength="40"><div class="grid"><button class="act p" id="tok">campo palhaço</button></div>');
   $('#tok').onclick=function(){var n=$('#tn').value.trim()||'Token';run(function(){var k=mk(n);k.token=1;S.bf.push(k)})}}
-function lifeSheet(){sheet('Set life','<input type="text" inputmode="numeric" id="ln" value="'+S.life+'"><div class="grid"><button class="act p" id="ls">Save life total</button></div>');
+function lifeSheet(){sheet('Pontos de vida','<input type="text" inputmode="numeric" id="ln" value="'+S.life+'"><div class="grid"><button class="act p" id="ls">ok</button></div>');
   $('#ln').focus();$('#ln').select();$('#ls').onclick=function(){var v=parseInt($('#ln').value,10);if(isNaN(v))return;run(function(){S.life=v})}}
-function textDeckSheet(){sheet('Deck list','<input type="text" id="cn" placeholder="Commander (optional)" maxlength="80"><textarea id="dt" spellcheck="false" placeholder="4 Lightning Bolt&#10;20 Mountain">'+esc(store('deck')||SAMPLE)+'</textarea><div class="grid"><button class="act" id="ds">Use sample deck</button><button class="act" id="db">Back to decks</button><button class="act p" id="dl">Save and start</button></div><p style="opacity:.7;margin:10px 0 0;font-size:13px">One card per line, like “4 Lightning Bolt”. Set your commander in the field above, or put a Commander heading above it in the list. Lines after Sideboard are ignored.</p>');
+function textDeckSheet(){sheet('Lista de cartas','<input type="text" id="cn" placeholder="Commander (opcional)" maxlength="80"><textarea id="dt" spellcheck="false" placeholder="4 Lightning Bolt&#10;20 Mountain">'+esc(store('deck')||SAMPLE)+'</textarea><div class="grid"><button class="act" id="ds">Usar exemplo</button><button class="act" id="db">Back to decks</button><button class="act p" id="dl">Salvar &amp; Começar</button></div><p style="opacity:.7;margin:10px 0 0;font-size:13px">One card per line, like “4 Lightning Bolt”. Defina seu comandante no campo acima.</p>');
   $('#ds').onclick=function(){$('#dt').value=SAMPLE};$('#db').onclick=deckSheet;
-  $('#dl').onclick=function(){var t=$('#dt').value,cn=$('#cn').value.trim(),n=parse(t);if(cn&&!n.cmd.length){t='Commander\n'+cn+'\n\nDeck\n'+t;n=parse(t)}if(!n.length){toast('No cards found in that list');return}store('deck',t);store('folder','');IMG={};CURDECK=n;close();newGame(n)}}
+  $('#dl').onclick=function(){var t=$('#dt').value,cn=$('#cn').value.trim(),n=parse(t);if(cn&&!n.cmd.length){t='Commander\n'+cn+'\n\nDeck\n'+t;n=parse(t)}if(!n.length){toast('Nenhuma carta encontrada na lista');return}store('deck',t);store('folder','');IMG={};CURDECK=n;close();newGame(n)}}
 function bump(t){var m=/^([+-]?)(\d+)\/([+-]?)(\d+)$/.exec(t||'');if(!m){toast('Use a label like 3/3 or +1/+1 to tap-increment');return t}
   function f(s,d){var v=(s==='-'?-d:+d)+1;return s?(v<0?'-':'+')+Math.abs(v):String(v)}
   return f(m[1],m[2])+'/'+f(m[3],m[4])}
@@ -304,8 +301,8 @@ document.addEventListener('click',function(e){
   if(k==='draw'){snap();draw(1);render()}
   
   
-  else if(k==='undo'){if(hist.length){redo.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}else toast('Nothing to undo')}
-  else if(k==='redo'){if(redo.length){hist.push(JSON.stringify(S));S=JSON.parse(redo.pop());render()}else toast('Nothing to redo')}
+  else if(k==='undo'){if(hist.length){redo.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}else toast('Nada para desfazer')}
+  else if(k==='redo'){if(redo.length){hist.push(JSON.stringify(S));S=JSON.parse(redo.pop());render()}else toast('Nada para refazer')}
   else if(k==='more')moreSheet();
   else zoneSheet(k)});
 $('#veil').onclick=close;
@@ -321,7 +318,7 @@ function dragScroll(el){var down=0,sx=0,sl=0,moved=0;
 dragScroll($('#hand'));dragScroll($('#bar'));
 document.addEventListener('error',function(e){var el=e.target;if(el&&el.tagName==='IMG'){BAD[el.getAttribute('src')]=1;var c=el.closest('.card');if(c)c.classList.remove('hasimg');el.remove()}},true);
 var d=store('deck'),fo=store('folder');
-if(fo){newGame(parse(d||SAMPLE));loadFolder(fo).then(function(){newGame(CURDECK)}).catch(function(){toast('Could not load deck folder '+fo)})}
+if(fo){newGame(parse(d||SAMPLE));loadFolder(fo).then(function(){newGame(CURDECK)}).catch(function(){toast('Não foi possível carregar a lista de deck '+fo)})}
 else if(d){CURDECK=parse(d);newGame(CURDECK)}else{CURDECK=parse(SAMPLE);newGame(CURDECK);deckSheet()}
 </script>
 </body>
