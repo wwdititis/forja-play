@@ -40,6 +40,11 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .card.tapped{transform:rotate(90deg);margin:0 calc((var(--ch) - var(--cw))/2)}
 .card.token{border-style:dashed;border-color:var(--accent)}
 .card i{position:absolute;right:-6px;bottom:-6px;font-style:normal;background:var(--ink);color:var(--bg);border-radius:13px;height:26px;padding:0 8px;display:grid;place-items:center;font-size:12px;white-space:nowrap}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;pointer-events:none;background:var(--card)}
+.card.hasimg{padding:0;border-color:#000}
+.card.hasimg span{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.note{opacity:.75;font-size:13px;margin:0 0 10px}
+[hidden]{display:none!important}
 .card.ghost{background:transparent;color:var(--ink);border-style:dashed;box-shadow:none;opacity:.55}
 .card b{position:absolute;left:-4px;bottom:-6px;background:var(--accent);color:var(--onaccent);border-radius:13px;min-width:26px;height:26px;display:grid;place-items:center;font-size:12px;padding:0 5px}
 .empty{margin:auto;padding:16px;opacity:.65;text-align:center;font-weight:500}
@@ -48,7 +53,13 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 *::-webkit-scrollbar-thumb{background:#9b9ba1;border-radius:1px}
 *::-webkit-scrollbar-track{background:transparent}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#9b9ba1 transparent}}
-#bar,#hand{touch-action:pan-x}
+#bar,#hand,#hint{touch-action:pan-x}
+#bar>:first-child,#hand>:first-child{margin-left:auto}
+#bar>:last-child,#hand>:last-child{margin-right:auto}
+#hint{flex:none;height:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);border:0;border-top:1px solid var(--edge);color:#8d8d93;padding:0}
+#hint svg{width:22px;height:12px}
+#hint span{display:none;font-size:11px;font-weight:700}
+@media (hover:hover){#hint:hover{color:var(--ink)}#hint:hover span{display:inline}}
 #bar{scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
 .untap{position:absolute;top:2px;right:6px;height:24px;padding:0 10px;border-radius:12px;border:1px solid var(--edge);background:var(--bg);font-size:12px;font-weight:700;z-index:1}
@@ -56,7 +67,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .chip{flex:none;height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--edge);background:var(--bg);font-weight:700;white-space:nowrap}
 .chip.main{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
 .chip:active{transform:scale(.96)}
-#hand{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 10px;min-height:136px;align-items:flex-end;background:linear-gradient(#8d8d93,#8d8d93) center 5px/40px 4px no-repeat var(--panel)}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 10px;min-height:136px;align-items:flex-end;background:var(--panel)}
 #hand .card{width:84px;height:116px;font-size:13.5px}
 #hand .empty{align-self:center}
 #veil{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
@@ -76,11 +87,12 @@ textarea{height:240px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 #toast{position:fixed;left:50%;bottom:calc(190px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:18px;z-index:30;display:none;max-width:90%;text-align:center}
 @media (orientation:landscape) and (max-height:560px){
 :root{--cw:58px;--ch:80px;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-#hud{grid-row:1;grid-column:1;padding:4px 8px;border-bottom:1px solid var(--edge)}
-#bar{grid-row:1;grid-column:2;min-width:0;padding:4px 8px;align-items:center;border-top:0;border-bottom:1px solid var(--edge)}
-#field{grid-row:2;grid-column:1/-1;flex-direction:row}
-#hand{grid-row:3;grid-column:1/-1;min-height:0;height:96px;padding:6px 10px;align-items:center;background:linear-gradient(#8d8d93,#8d8d93) center 1px/40px 3px no-repeat var(--panel)}
+body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+#hint{grid-row:1;grid-column:1/-1}
+#hud{grid-row:2;grid-column:1;padding:4px 8px;border-bottom:1px solid var(--edge)}
+#bar{grid-row:2;grid-column:2;min-width:0;padding:4px 8px;align-items:center;border-top:0;border-bottom:1px solid var(--edge)}
+#field{grid-row:3;grid-column:1/-1;flex-direction:row}
+#hand{grid-row:4;grid-column:1/-1;min-height:0;height:96px;padding:6px 10px;align-items:center}
 #hand .card{width:62px;height:84px;font-size:11.5px}
 #hud .life{gap:3px}
 #life{font-size:24px;min-width:38px}
@@ -96,6 +108,18 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 #sheet{max-height:92%}
 .grid{grid-template-columns:1fr 1fr 1fr}
 #toast{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:900px) and (hover:hover){
+#side{--cw:150px;--ch:210px}
+#side .card{font-size:17px;padding:12px}
+#acz .cards{padding:12px}
+#veil{background:transparent}
+#sheet{left:0;top:0;right:auto;bottom:auto;width:280px;max-height:80vh;border-radius:12px;border:1px solid var(--edge);padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#sheet h2{font-size:14px;margin:0 0 8px}
+.grid{gap:6px}
+.act{min-height:34px;padding:4px 9px;font-size:13.5px}
+.row{padding:8px;font-size:14px}
+#sheet textarea{height:180px}
 }
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
@@ -117,6 +141,7 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
     </div>
   </div>
 </div>
+<button id="hint" aria-label="More menu"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l8-4 8 4"/><path d="M3 11l8-4 8 4"/></svg><span>Click for more</span></button>
 <div id="bar">
   <button class="chip draw" data-t="draw">+1 card</button>
   
@@ -134,7 +159,7 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 <div id="toast"></div>
 <script>
 var $=function(s){return document.querySelector(s)};
-var S=null,hist=[],uid=0,libN=5,tapT=0,tapId=0,redo=[];
+var S=null,hist=[],uid=0,libN=5,px=0,py=0,tapT=0,tapId=0,redo=[],IMG={},BAD={},CURDECK=null,GH_REPO='';
 var NAMES={lib:'Library',gy:'Graveyard',ex:'Exile',hand:'Hand',bf:'Battlefield',ld:'Lands',tr:'Trash',cz:'Command zone'};
 var SAMPLE="4 Lightning Bolt\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lava Spike\n4 Rift Bolt\n4 Skullcrack\n4 Boros Charm\n4 Searing Blaze\n4 Light Up the Stage\n20 Mountain";
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -151,7 +176,35 @@ function parse(t){var out=[],m;out.cmd=[];
     if(out.mode!=='x')for(var i=0;i<Math.min(n,100);i++)(out.mode==='c'?out.cmd:out).push(name)});
   return out}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-function mk(name){return{id:++uid,name:name}}
+function nk(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+function im(c){return c.img&&!BAD[c.img]?c.img:''}
+function imgFor(name){var k=nk(name),k2=nk(name.split(' // ')[0]),u=IMG[k]||IMG[k2];if(u)return u;
+  for(var f in IMG){if(f.indexOf(k2)===0&&f.length-k2.length<=8)return IMG[f]}return ''}
+function ghInfo(){if(GH_REPO){var a=GH_REPO.split('/');return{o:a[0],r:a[1]}}
+  var h=location.hostname;if(!/\.github\.io$/.test(h))return null;var p=location.pathname.split('/').filter(Boolean);
+  return{o:h.split('.')[0],r:(p[0]&&!/\.html?$/.test(p[0]))?p[0]:h}}
+var GHC={};
+function ghList(path){if(GHC[path])return Promise.resolve(GHC[path]);var g=ghInfo();if(!g)return Promise.reject(new Error('not on GitHub Pages'));
+  return fetch('https://api.github.com/repos/'+g.o+'/'+g.r+'/contents/'+path.split('/').map(encodeURIComponent).join('/')).then(function(r){if(!r.ok)throw new Error('GitHub '+r.status);return r.json()}).then(function(j){GHC[path]=j;return j})}
+function loadFolder(f){return ghList('decks/'+f).then(function(items){
+  var base='decks/'+encodeURIComponent(f)+'/',names=[];IMG={};
+  items.forEach(function(x){if(x.type!=='file'||!/\.webp$/i.test(x.name))return;var b=x.name.replace(/\.webp$/i,''),u=base+encodeURIComponent(x.name),s=nk(b.split(/\/\/|__/)[0]);
+    IMG[nk(b)]=u;if(!IMG[s])IMG[s]=u;names.push(b.replace(/[_-]+/g,' ').replace(/\b\w/g,function(m){return m.toUpperCase()}))});
+  var t=items.filter(function(x){return /^deck(list)?\.txt$/i.test(x.name)})[0];
+  if(!t){names.cmd=[];CURDECK=names;return}
+  return fetch(t.download_url).then(function(r){if(!r.ok)throw new Error('deck.txt');return r.text()}).then(function(txt){CURDECK=parse(txt)})})}
+function pickFolder(f){close();toast('Loading '+f+'\u2026');
+  loadFolder(f).then(function(){store('folder',f);newGame(CURDECK)}).catch(function(){toast('Could not load '+f)})}
+function deckSheet(){
+  sheet('Choose a deck','<div id="dk"><p class="note">Loading decks\u2026</p></div><div class="grid"><button class="act" id="pt">Paste deck list</button></div>');
+  $('#pt').onclick=textDeckSheet;
+  ghList('decks').then(function(j){var el=$('#dk');if(!el)return;
+    var fs=j.filter(function(x){return x.type==='dir'}).map(function(x){return x.name});
+    if(!fs.length){el.innerHTML='<p class="note">No folders found inside decks.</p>';return}
+    el.innerHTML='<div class="grid" style="margin-bottom:10px">'+fs.map(function(f){return '<button class="act'+(store('folder')===f?' p':'')+'" data-f="'+esc(f)+'">'+esc(f)+'</button>'}).join('')+'</div>';
+    el.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){pickFolder(b.dataset.f)}})
+  }).catch(function(){var el=$('#dk');if(el)el.innerHTML='<p class="note">Could not read the decks folder. Deck folders load when this page is hosted on GitHub Pages next to the decks folder. You can still paste a deck list.</p>'})}
+function mk(name){var o={id:++uid,name:name},u=imgFor(name);if(u)o.img=u;return o}
 function snap(){redo=[];hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()}
 function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){e.style.display='none'},2200)}
 function newGame(names){S={lib:shuffle(names.map(mk)),hand:[],bf:[],ld:[],tr:[],gy:[],ex:[],cz:(names.cmd||[]).map(function(n){var c=mk(n);c.cmd=1;return c}),life:names.cmd&&names.cmd.length?40:20,turn:1,mull:0};hist=[];redo=[];draw(7,1);render()}
@@ -175,8 +228,12 @@ function render(){
   
   $('#hand').innerHTML=S.hand.length?S.hand.map(function(c){return card(c,'hand')}).join(''):'<p class="empty">Hand is empty</p>';
   $('#cLib').textContent='Library '+S.lib.length;$('#cGy').textContent='Graveyard '+S.gy.length;$('#cEx').textContent='Exile '+S.ex.length}
-function card(c,z,g){return '<button class="card'+(g?' ghost':'')+(c.tapped&&!g?' tapped':'')+(c.token?' token':'')+'" data-z="'+z+'" data-id="'+c.id+'"><span>'+esc(c.name)+'</span>'+(!g&&c.pt?'<i>'+esc(c.pt)+'</i>':'')+(!g&&c.n?'<b>x'+c.n+'</b>':'')+'</button>'}
-function sheet(title,html){$('#sheet').innerHTML='<h2>'+esc(title)+'</h2>'+html;document.body.classList.add('open')}
+function card(c,z,g){return '<button class="card'+(g?' ghost':'')+(c.tapped&&!g?' tapped':'')+(c.token?' token':'')+(im(c)?' hasimg':'')+'" data-z="'+z+'" data-id="'+c.id+'"><span>'+esc(c.name)+'</span>'+(im(c)?'<img src="'+esc(im(c))+'" alt="" draggable="false">':'')+(!g&&c.pt?'<i>'+esc(c.pt)+'</i>':'')+(!g&&c.n?'<b>x'+c.n+'</b>':'')+'</button>'}
+function place(){var s=$('#sheet');
+  if(!matchMedia('(min-width:900px) and (hover:hover)').matches){s.style.left=s.style.top='';return}
+  var W=innerWidth,H=innerHeight,w=s.offsetWidth,h=s.offsetHeight,x=(px||W/2)+8,y=(py||H/2)+8;
+  s.style.left=Math.max(8,Math.min(x,W-w-8))+'px';s.style.top=Math.max(8,Math.min(y,H-h-8))+'px'}
+function sheet(title,html){$('#sheet').innerHTML='<h2>'+esc(title)+'</h2>'+html;document.body.classList.add('open');place()}
 function close(){document.body.classList.remove('open')}
 var acts=[];
 function actBtn(label,fn,cls){acts.push(fn);return '<button class="act '+(cls||'')+'" data-a="'+(acts.length-1)+'">'+esc(label)+'</button>'}
@@ -211,7 +268,7 @@ function moreSheet(){acts=[];var h='<div class="grid">';
   h+=actBtn('Trash ('+S.tr.length+')',function(){zoneSheet('tr')});
   
   h+=actBtn('Edit deck',deckSheet);
-  h+=actBtn('Restart game',function(){close();newGame(parse(store('deck')||SAMPLE))},'d');
+  h+=actBtn('Restart game',function(){close();newGame(CURDECK||parse(SAMPLE))},'d');
   sheet('More',h+'</div>')}
 function ptSheet(c){sheet('Set +1/+1','<input type="text" id="pn" value="'+esc(c.pt||'1/1')+'" maxlength="9" placeholder="3/3 or +1/+1"><div class="grid"><button class="act p" id="ps">Save label</button><button class="act" id="pc">Clear label</button></div>');
   $('#ps').onclick=function(){run(function(){c.pt=$('#pn').value.trim()})};
@@ -220,18 +277,20 @@ function tokenSheet(){sheet('Add token','<input type="text" id="tn" value="Token
   $('#tok').onclick=function(){var n=$('#tn').value.trim()||'Token';run(function(){var k=mk(n);k.token=1;S.bf.push(k)})}}
 function lifeSheet(){sheet('Set life','<input type="text" inputmode="numeric" id="ln" value="'+S.life+'"><div class="grid"><button class="act p" id="ls">Save life total</button></div>');
   $('#ln').focus();$('#ln').select();$('#ls').onclick=function(){var v=parseInt($('#ln').value,10);if(isNaN(v))return;run(function(){S.life=v})}}
-function deckSheet(){sheet('Deck list','<input type="text" id="cn" placeholder="Commander (optional)" maxlength="80"><textarea id="dt" spellcheck="false" placeholder="4 Lightning Bolt&#10;20 Mountain">'+esc(store('deck')||SAMPLE)+'</textarea><div class="grid"><button class="act" id="ds">Use sample deck</button><button class="act p" id="dl">Save and start</button></div><p style="opacity:.7;margin:10px 0 0;font-size:13px">One card per line, like “4 Lightning Bolt”. Set your commander in the field above, or put a Commander heading above it in the list. Lines after Sideboard are ignored.</p>');
-  $('#ds').onclick=function(){$('#dt').value=SAMPLE};
-  $('#dl').onclick=function(){var t=$('#dt').value,cn=$('#cn').value.trim(),n=parse(t);if(cn&&!n.cmd.length){t='Commander\n'+cn+'\n\nDeck\n'+t;n=parse(t)}if(!n.length){toast('No cards found in that list');return}store('deck',t);close();newGame(n)}}
+function textDeckSheet(){sheet('Deck list','<input type="text" id="cn" placeholder="Commander (optional)" maxlength="80"><textarea id="dt" spellcheck="false" placeholder="4 Lightning Bolt&#10;20 Mountain">'+esc(store('deck')||SAMPLE)+'</textarea><div class="grid"><button class="act" id="ds">Use sample deck</button><button class="act" id="db">Back to decks</button><button class="act p" id="dl">Save and start</button></div><p style="opacity:.7;margin:10px 0 0;font-size:13px">One card per line, like “4 Lightning Bolt”. Set your commander in the field above, or put a Commander heading above it in the list. Lines after Sideboard are ignored.</p>');
+  $('#ds').onclick=function(){$('#dt').value=SAMPLE};$('#db').onclick=deckSheet;
+  $('#dl').onclick=function(){var t=$('#dt').value,cn=$('#cn').value.trim(),n=parse(t);if(cn&&!n.cmd.length){t='Commander\n'+cn+'\n\nDeck\n'+t;n=parse(t)}if(!n.length){toast('No cards found in that list');return}store('deck',t);store('folder','');IMG={};CURDECK=n;close();newGame(n)}}
 function bump(t){var m=/^([+-]?)(\d+)\/([+-]?)(\d+)$/.exec(t||'');if(!m){toast('Use a label like 3/3 or +1/+1 to tap-increment');return t}
   function f(s,d){var v=(s==='-'?-d:+d)+1;return s?(v<0?'-':'+')+Math.abs(v):String(v)}
   return f(m[1],m[2])+'/'+f(m[3],m[4])}
 document.addEventListener('click',function(e){
+  if(!e.target.closest('#sheet')){px=e.clientX;py=e.clientY}
   var bd=e.target.closest('.card b,.card i');
   if(bd){var cb=bd.closest('.card'),ff=cb.dataset.id&&find(cb.dataset.id);
     if(ff&&!cb.classList.contains('ghost')){snap();if(bd.tagName==='B')ff.c.n=(ff.c.n||0)+1;else ff.c.pt=bump(ff.c.pt);render();return}}
   var t=e.target.closest('button');if(!t)return;
   if(t.id==='life'){lifeSheet();return}
+  if(t.id==='hint'){moreSheet();return}
   if(t.dataset.u){snap();S[t.dataset.u].forEach(function(c){c.tapped=false});render();return}
   if(t.dataset.a!==undefined){acts[+t.dataset.a]();return}
   if(t.dataset.l){snap();S.life+=+t.dataset.l;render();return}
@@ -253,9 +312,17 @@ $('#veil').onclick=close;
 (function(){var sx=0,sy=0;
   function st(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY}
   function en(e){var t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;if(dy<-40&&Math.abs(dy)>Math.abs(dx)*1.5&&!document.body.classList.contains('open'))moreSheet()}
-  ['#bar','#hand'].forEach(function(s){var el=$(s);el.addEventListener('touchstart',st,{passive:true});el.addEventListener('touchend',en,{passive:true})})})();
-var d=store('deck');
-if(d){newGame(parse(d))}else{newGame(parse(SAMPLE));deckSheet()}
+  ['#bar','#hand','#hint'].forEach(function(s){var el=$(s);el.addEventListener('touchstart',st,{passive:true});el.addEventListener('touchend',en,{passive:true})})})();
+function dragScroll(el){var down=0,sx=0,sl=0,moved=0;
+  el.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button)return;down=1;moved=0;sx=e.clientX;sl=el.scrollLeft});
+  window.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>5)moved=1;if(moved)el.scrollLeft=sl-dx});
+  window.addEventListener('pointerup',function(){down=0});
+  el.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=0}},true)}
+dragScroll($('#hand'));dragScroll($('#bar'));
+document.addEventListener('error',function(e){var el=e.target;if(el&&el.tagName==='IMG'){BAD[el.getAttribute('src')]=1;var c=el.closest('.card');if(c)c.classList.remove('hasimg');el.remove()}},true);
+var d=store('deck'),fo=store('folder');
+if(fo){newGame(parse(d||SAMPLE));loadFolder(fo).then(function(){newGame(CURDECK)}).catch(function(){toast('Could not load deck folder '+fo)})}
+else if(d){CURDECK=parse(d);newGame(CURDECK)}else{CURDECK=parse(SAMPLE);newGame(CURDECK);deckSheet()}
 </script>
 </body>
 </html>
