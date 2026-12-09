@@ -122,20 +122,25 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 #sheet textarea{height:180px}
 }
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+/* Card drag and drop */
+.card:not(.ghost){touch-action:none;cursor:grab}
+.card.drag-source{opacity:.35}
+.drag-preview{position:fixed!important;z-index:100;pointer-events:none;opacity:.85;margin:0!important;transform:none!important}
+.drop-active{outline:2px dashed var(--accent);outline-offset:-3px}
 </style>
 </head>
 <body>
 <div id="hud">
   <div class="life">
     <button class="lb" data-l="-5">−5</button><button class="lb" data-l="-1">−1</button>
-    <button id="life" aria-label="Edit life total">20</button>
+    <button id="life" aria-label="Edit life total">40</button>
     <button class="lb" data-l="1">+1</button><button class="lb" data-l="5">+5</button>
   </div>
   <div id="turn"><button class="lb" data-t="undo" aria-label="Undo">↶</button><button class="lb" data-t="redo" aria-label="Redo">↷</button></div>
 </div>
 <div id="field">
   <section class="area" id="abf"><h3 id="lbBf">campo</h3><button class="untap" data-u="bf">VIRAR</button><div class="cards" id="bf"></div></section>
-  <div id="low"><section class="area" id="ald"><h3 id="lbLd">terrenos</h3><button class="untap" data-u="ld">DESVIRAR</button><div class="cards" id="ld"></div></section>
+  <div id="low"><section class="area" id="ald"><h3 id="lbLd">terrenos</h3><button class="untap" data-u="ld">VIRAR</button><div class="cards" id="ld"></div></section>
   <div id="side">
     <section class="area" id="acz"><div class="cards" id="cz"></div></section>
     </div>
@@ -192,7 +197,39 @@ function loadFolder(f){return ghList('decks/'+f).then(function(items){
   return fetch(t.download_url).then(function(r){if(!r.ok)throw new Error('deck.txt');return r.text()}).then(function(txt){CURDECK=parse(txt)})})}
 function pickFolder(f){close();toast('Loading '+f+'\u2026');
   loadFolder(f).then(function(){store('folder',f);newGame(CURDECK)}).catch(function(){toast('Could not load '+f)})}
+// Local deck import: browsers require permission to read a directory on disk.
+var LOCAL=location.protocol==='file:', LOCAL_FILES={};
+function localDeckPicker(){
+  sheet('Choose a local deck','<p class="note">Select the decks folder next to index.html.</p><input id="localFiles" type="file" webkitdirectory multiple><div id="dk"></div><button class="act" id="pt">Paste deck list</button>');
+  $('#pt').onclick=textDeckSheet;
+  $('#localFiles').onchange=function(e){
+    LOCAL_FILES={};
+    Array.from(e.target.files).forEach(function(file){
+      var parts=file.webkitRelativePath.split('/');
+      if(parts.length!==3)return;
+      (LOCAL_FILES[parts[1]]||(LOCAL_FILES[parts[1]]=[])).push(file);
+    });
+    var fs=Object.keys(LOCAL_FILES).sort();
+    $('#dk').innerHTML=fs.length?'<div class="grid">'+fs.map(function(f){return '<button class="act" data-local="'+esc(f)+'">'+esc(f)+'</button>'}).join('')+'</div>':'<p class="note">No deck subfolders found.</p>';
+    $('#dk').querySelectorAll('[data-local]').forEach(function(b){b.onclick=function(){pickLocalFolder(b.dataset.local)}});
+  };
+}
+function pickLocalFolder(f){
+  var files=LOCAL_FILES[f], names=[], images={};
+  files.forEach(function(file){
+    if(!/\.(webp|png|jpe?g)$/i.test(file.name))return;
+    var b=file.name.replace(/\.(webp|png|jpe?g)$/i,''),u=URL.createObjectURL(file),k=nk(b.split(/\/\/|__/)[0]);
+    images[nk(b)]=u;if(!images[k])images[k]=u;
+    names.push(b.replace(/[_-]+/g,' '));
+  });
+  var t=files.find(function(file){return /^deck(list)?\.txt$/i.test(file.name)});
+  (t?t.text().then(parse):Promise.resolve(names)).then(function(n){
+    if(!n.length&&!(n.cmd||[]).length)throw new Error('Empty deck');
+    IMG=images;BAD={};CURDECK=n;store('folder',f);close();newGame(n);
+  }).catch(function(){toast('Could not load '+f)});
+}
 function deckSheet(){
+  if(LOCAL){localDeckPicker();return}
   sheet('Choose a deck','<div id="dk"><p class="note">Loading decks\u2026</p></div><div class="grid"><button class="act" id="pt">Paste deck list</button></div>');
   $('#pt').onclick=textDeckSheet;
   ghList('decks').then(function(j){var el=$('#dk');if(!el)return;
@@ -204,7 +241,7 @@ function deckSheet(){
 function mk(name){var o={id:++uid,name:name},u=imgFor(name);if(u)o.img=u;return o}
 function snap(){redo=[];hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()}
 function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){e.style.display='none'},2200)}
-function newGame(names){S={lib:shuffle(names.map(mk)),hand:[],bf:[],ld:[],tr:[],gy:[],ex:[],cz:(names.cmd||[]).map(function(n){var c=mk(n);c.cmd=1;return c}),life:names.cmd&&names.cmd.length?40:20,turn:1,mull:0};hist=[];redo=[];draw(7,1);render()}
+function newGame(names){S={lib:shuffle(names.map(mk)),hand:[],bf:[],ld:[],tr:[],gy:[],ex:[],cz:(names.cmd||[]).map(function(n){var c=mk(n);c.cmd=1;return c}),life:40,turn:1,mull:0};hist=[];redo=[];draw(7,1);render()}
 function draw(n,quiet){for(var i=0;i<n;i++){if(!S.lib.length){if(!quiet)toast('Deck vazio');break}S.hand.push(S.lib.shift())}}
 function find(id){for(var z in NAMES){var a=S[z],i=a.findIndex(function(c){return c.id==id});if(i>-1)return{c:a[i],z:z,i:i}}}
 function mv(c,from,to,pos){var a=S[from];a.splice(a.indexOf(c),1);
@@ -216,6 +253,7 @@ function cmdCards(){var o=[];for(var z in NAMES)S[z].forEach(function(c){if(c.cm
 function untapAll(){S.bf.concat(S.ld).forEach(function(c){c.tapped=false})}
 function render(){
   $('#life').textContent=S.life;
+  ['bf','ld'].forEach(function(z){var b=document.querySelector('[data-u="'+z+'"]');b.textContent=S[z].length&&S[z].every(function(c){return c.tapped})?'DESVIRAR':'VIRAR';b.disabled=!S[z].length});
   $('#bf').innerHTML=S.bf.length?S.bf.map(function(c){return card(c,'bf')}).join(''):'<p class="empty">Clique em uma carta, depois "> campo", para movê-la aqui.</p>';
   $('#ld').innerHTML=S.ld.length?S.ld.map(function(c){return card(c,'ld')}).join(''):'<p class="empty">Clique em uma carta, depois "> terrenos", para movê-la aqui.</p>';
   $('#lbBf').textContent='Campo de batalha · '+S.bf.length;$('#lbLd').textContent='Terrenos · '+S.ld.length;
@@ -288,7 +326,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   if(t.id==='life'){lifeSheet();return}
   if(t.id==='hint'){moreSheet();return}
-  if(t.dataset.u){snap();S[t.dataset.u].forEach(function(c){c.tapped=false});render();return}
+  if(t.dataset.u){var a=S[t.dataset.u];if(!a.length)return;var tap=!a.every(function(c){return c.tapped});snap();a.forEach(function(c){c.tapped=tap});render();return}
   if(t.dataset.a!==undefined){acts[+t.dataset.a]();return}
   if(t.dataset.l){snap();S.life+=+t.dataset.l;render();return}
   if(t.dataset.n!==undefined){libN=+t.dataset.n;zoneSheet('lib');return}
@@ -309,16 +347,31 @@ $('#veil').onclick=close;
 (function(){var sx=0,sy=0;
   function st(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY}
   function en(e){var t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;if(dy<-40&&Math.abs(dy)>Math.abs(dx)*1.5&&!document.body.classList.contains('open'))moreSheet()}
-  ['#bar','#hand','#hint'].forEach(function(s){var el=$(s);el.addEventListener('touchstart',st,{passive:true});el.addEventListener('touchend',en,{passive:true})})})();
+  ['#bar','#hint'].forEach(function(s){var el=$(s);el.addEventListener('touchstart',st,{passive:true});el.addEventListener('touchend',en,{passive:true})})})();
 function dragScroll(el){var down=0,sx=0,sl=0,moved=0;
-  el.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button)return;down=1;moved=0;sx=e.clientX;sl=el.scrollLeft});
+  el.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button||e.target.closest('.card'))return;down=1;moved=0;sx=e.clientX;sl=el.scrollLeft});
   window.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>5)moved=1;if(moved)el.scrollLeft=sl-dx});
   window.addEventListener('pointerup',function(){down=0});
   el.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=0}},true)}
 dragScroll($('#hand'));dragScroll($('#bar'));
+// Pointer-based dragging supports mouse and touch; cards snap into their destination.
+(function(){
+  var d=null, suppress=0;
+  function target(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest('#abf,#ald,#acz,#hand,#cLib,#cGy,#cEx')}
+  function zone(el){return el&&({abf:'bf',ald:'ld',acz:'cz',hand:'hand',cLib:'lib',cGy:'gy',cEx:'ex'})[el.id]}
+  function allowed(f,z){return z&&!(z==='cz'&&!f.c.cmd)}
+  function clear(){if(!d)return;if(d.preview)d.preview.remove();d.el.classList.remove('drag-source');if(d.over)d.over.classList.remove('drop-active');d=null}
+  document.addEventListener('pointerdown',function(e){var el=e.target.closest('.card:not(.ghost)');if(!el||e.button!==0||!e.isPrimary||e.target.closest('b,i'))return;d={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,cardId:el.dataset.id};});
+  document.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;if(!d.preview){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;clearTimeout(tapT);tapT=0;var r=d.el.getBoundingClientRect();d.preview=d.el.cloneNode(true);d.preview.classList.add('drag-preview');d.preview.style.width=d.el.offsetWidth+'px';d.preview.style.height=d.el.offsetHeight+'px';document.body.appendChild(d.preview);d.el.classList.add('drag-source');}e.preventDefault();d.preview.style.left=(e.clientX-d.el.offsetWidth/2)+'px';d.preview.style.top=(e.clientY-d.el.offsetHeight/2)+'px';var el=target(e.clientX,e.clientY),f=find(d.cardId);if(d.over)d.over.classList.remove('drop-active');d.over=f&&allowed(f,zone(el))?el:null;if(d.over)d.over.classList.add('drop-active');},{passive:false});
+  document.addEventListener('pointerup',function(e){if(!d||e.pointerId!==d.id)return;if(!d.preview){clear();return}var f=find(d.cardId),el=target(e.clientX,e.clientY),z=zone(el),hit=document.elementFromPoint(e.clientX,e.clientY),other=hit&&hit.closest('.card:not(.ghost)');clear();suppress=Date.now()+400;if(!f||!allowed(f,z))return;if(f.z===z){var a=S[z],i=other?a.findIndex(function(c){return c.id==other.dataset.id}):a.length-1;if(i<0||i===f.i)return;snap();a.splice(f.i,1);a.splice(i,0,f.c)}else{snap();mv(f.c,f.z,z,z==='lib'?'top':undefined)}render();});
+  document.addEventListener('pointercancel',clear);window.addEventListener('blur',clear);
+  document.addEventListener('click',function(e){if(Date.now()<suppress){e.preventDefault();e.stopImmediatePropagation();suppress=0}},true);
+})();
+
 document.addEventListener('error',function(e){var el=e.target;if(el&&el.tagName==='IMG'){BAD[el.getAttribute('src')]=1;var c=el.closest('.card');if(c)c.classList.remove('hasimg');el.remove()}},true);
 var d=store('deck'),fo=store('folder');
-if(fo){newGame(parse(d||SAMPLE));loadFolder(fo).then(function(){newGame(CURDECK)}).catch(function(){toast('Não foi possível carregar a lista de deck '+fo)})}
+if(LOCAL){CURDECK=parse(d||SAMPLE);newGame(CURDECK);deckSheet()}
+else if(fo){newGame(parse(d||SAMPLE));loadFolder(fo).then(function(){newGame(CURDECK)}).catch(function(){toast('Não foi possível carregar a lista de deck '+fo)})}
 else if(d){CURDECK=parse(d);newGame(CURDECK)}else{CURDECK=parse(SAMPLE);newGame(CURDECK);deckSheet()}
 </script>
 </body>
