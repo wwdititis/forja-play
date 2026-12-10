@@ -264,7 +264,7 @@ function pickFolder(f){close();toast('Loading '+f+'\u2026');
 // Local deck import: browsers require permission to read a directory on disk.
 var LOCAL=location.protocol==='file:', LOCAL_FILES={};
 function localDeckPicker(){
-  sheet('Escolha pasta de decks,'<p class="note">Select the decks folder next to index.html.</p><input id="localFiles" type="file" webkitdirectory multiple><div id="dk"></div><button class="act" id="pt">Paste deck list</button>');
+  sheet('Escolha pasta de decks','<p class="note">Select the decks folder next to index.html.</p><input id="localFiles" type="file" webkitdirectory multiple><div id="dk"></div><button class="act" id="pt">Paste deck list</button>');
   $('#pt').onclick=textDeckSheet;
   $('#localFiles').onchange=function(e){
     LOCAL_FILES={};
