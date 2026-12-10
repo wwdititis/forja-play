@@ -289,7 +289,7 @@ function pickLocalFolder(f){
 }
 function deckSheet(){
   if(LOCAL){localDeckPicker();return}
-  sheet('Choose a deck','<div id="dk"><p class="note">Loading decks\u2026</p></div><div class="grid"><button class="act" id="pt">Paste deck list</button></div>');
+  sheet('Escolha um deck','<div id="dk"><p class="note">Loading decks\u2026</p></div><div class="grid"><button class="act" id="pt">Colar lista de deck</button></div>');
   $('#pt').onclick=textDeckSheet;
   ghList('decks').then(function(j){var el=$('#dk');if(!el)return;
     var fs=j.filter(function(x){return x.type==='dir'}).map(function(x){return x.name});
