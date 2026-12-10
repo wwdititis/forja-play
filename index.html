@@ -151,7 +151,7 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 #cardViewer img{max-width:94vw;max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:12px;cursor:zoom-out}
 #cardViewerClose{position:absolute;top:8px;right:12px;background:var(--panel);border:1px solid var(--edge);border-radius:50%;width:36px;height:36px;font-size:24px}
 
-/* Battlefield row includes the artifact and command zones; lands are separate. */
+/* Artifacts belong to the battlefield row; commander belongs to the lands row. */
 #battleRow{flex:3;display:flex;min-height:0;min-width:0}
 #battleRow #abf{flex:1}
 #low{flex:2}
@@ -162,6 +162,27 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 @media (orientation:landscape) and (max-height:560px){#field{flex-direction:row}#battleRow{flex:2.8}#low{display:flex;flex:1;border-top:0}#ald{border-left:2px solid #000}}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){#abf,#ald{--cw:84px;--ch:117px}}
 
+/* Zone layout and action icons */
+#aar{border-bottom:0}
+#acz{max-height:none;border-left:2px solid #000}
+@media (min-width:900px) and (hover:hover){#acz{--cw:150px;--ch:210px}}
+@media (orientation:landscape) and (max-height:560px){#low{flex:1.6}#acz{--cw:58px;--ch:80px}}
+.zone-icon,.icon-act{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.zone-icon svg,.icon-act svg{width:22px;height:22px;display:block;flex:none}
+
+/* Shared sidebar width keeps artifacts and commander vertically aligned. */
+#field{--side-width:180px}
+#side,#acz{box-sizing:border-box;flex:0 0 var(--side-width);width:var(--side-width);min-width:0;border-left:2px solid #000}
+#acz .cards{flex:1;min-height:0;overflow:auto;justify-content:center}
+#ald,#battleRow #abf{flex:1;min-width:0}
+@media (max-width:899px){#field{--side-width:110px}}
+@media (min-width:900px) and (hover:hover){#field{--side-width:190px}}
+@media (orientation:landscape) and (max-height:560px){
+  #field{flex-direction:column;--side-width:130px}
+  #battleRow{flex:3}
+  #low{display:flex;flex:2;border-top:2px solid #000}
+  #ald{border-left:0}
+}
 </style>
 </head>
 <body>
@@ -178,17 +199,16 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
   <section class="area" id="abf"><h3 id="lbBf">campo</h3><button class="untap" data-u="bf">VIRAR</button><div class="cards" id="bf"></div></section>
   <div id="side">
     <section class="area" id="aar"><h3 id="lbAr">Artefatos</h3><button class="untap" data-u="ar">VIRAR</button><div class="cards" id="ar"></div></section>
-    <section class="area" id="acz"><div class="cards" id="cz"></div></section>
     </div>
   </div>
-  <div id="low"><section class="area" id="ald"><h3 id="lbLd">terrenos</h3><button class="untap" data-u="ld">VIRAR</button><div class="cards" id="ld"></div></section></div>
+  <div id="low"><section class="area" id="ald"><h3 id="lbLd">terrenos</h3><button class="untap" data-u="ld">VIRAR</button><div class="cards" id="ld"></div></section><section class="area" id="acz"><div class="cards" id="cz"></div></section></div>
 </div>
 <button id="hint" title="Outras opções" aria-label="More menu"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l8-4 8 4"/><path d="M3 11l8-4 8 4"/></svg></button>
 <div id="bar">
   <button class="chip draw" data-t="draw">+1 card</button>
   <button class="chip" data-t="lib" id="cLib">deck</button>
-  <button class="chip" data-t="gy" id="cGy">cemitério</button>
-  <button class="chip" data-t="ex" id="cEx">exílio</button>
+  <button class="chip zone-icon" data-t="gy" id="cGy" title="Cemitério" aria-label="Cemitério">cemitério</button>
+  <button class="chip zone-icon" data-t="ex" id="cEx" title="Exílio" aria-label="Exílio">exílio</button>
   
   <!-- more removed -->
 </div>
@@ -290,6 +310,7 @@ function mv(c,from,to,pos){var a=S[from];a.splice(a.indexOf(c),1);
   if((to==='lib'&&pos==='top')||(to==='bf'&&c.cmd))S[to].unshift(c);else S[to].push(c)}
 function cmdCards(){var o=[];for(var z in NAMES)S[z].forEach(function(c){if(c.cmd)o.push(c)});return o.sort(function(a,b){return a.id-b.id})}
 function untapAll(){S.bf.concat(S.ld,S.ar).forEach(function(c){c.tapped=false})}
+var SKULL="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2a9 9 0 0 0-9 9c0 3 2 5 5 6v4h8v-4c3-1 5-3 5-6a9 9 0 0 0-9-9Z\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.5\"/><circle cx=\"15.5\" cy=\"10\" r=\"1.5\"/><path d=\"M12 14v1m-2 3v3m4-3v3\"/></svg>", BAN="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m5.6 5.6 12.8 12.8\"/></svg>", TOP="<svg viewBox=\"0 0 80 76\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"29\" y=\"19\" width=\"33\" height=\"44\" rx=\"4\"/><path d=\"M35 14 H64 Q68 14 68 18 V55 M41 9 H70 Q74 9 74 13 V49 M15 51 V23 M8 30 L15 23 L22 30\"/></svg>", BOTTOM="<svg viewBox=\"0 0 80 76\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"19\" width=\"33\" height=\"44\" rx=\"4\"/><path d=\"M12 14 H41 Q45 14 45 18 V55 M18 9 H47 Q51 9 51 13 V49 M65 23 V51 M58 44 L65 51 L72 44\"/></svg>";
 function render(){
   $('#life').textContent=S.life;
   ['bf','ld','ar'].forEach(function(z){var b=document.querySelector('[data-u="'+z+'"]');b.textContent=S[z].length&&S[z].every(function(c){return c.tapped})?'DESVIRAR':'VIRAR';b.disabled=!S[z].length});
@@ -298,12 +319,12 @@ function render(){
   $('#lbBf').textContent='Campo de batalha · '+S.bf.length;$('#lbLd').textContent='Terrenos · '+S.ld.length;
   $('#ar').innerHTML=S.ar.length?S.ar.map(function(c){return card(c,'ar')}).join(''):'<p class="empty">Arraste artefatos</p>';
   $('#lbAr').textContent='Artefatos · '+S.ar.length;
-  var cm=cmdCards();$('#acz').style.display=cm.length?'':'none';
+  var cm=cmdCards();$('#acz').style.display='';
   $('#cz').innerHTML=cm.map(function(c){return card(c,'cz',S.cz.indexOf(c)<0)}).join('');
   
   
   $('#hand').innerHTML=S.hand.length?S.hand.map(function(c){return card(c,'hand')}).join(''):'<p class="empty">Mão vazia</p>';
-  $('#cLib').textContent='deck '+S.lib.length;$('#cGy').textContent='cemitério '+S.gy.length;$('#cEx').textContent='exílio '+S.ex.length}
+  $('#cLib').textContent='deck '+S.lib.length;$('#cGy').innerHTML=SKULL+'<span>'+S.gy.length+'</span>';$('#cGy').setAttribute('aria-label','Cemitério: '+S.gy.length);$('#cEx').innerHTML=BAN+'<span>'+S.ex.length+'</span>';$('#cEx').setAttribute('aria-label','Exílio: '+S.ex.length)}
 var MAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>';
 function card(c,z,g){return '<button class="card'+(g?' ghost':'')+(c.tapped&&!g?' tapped':'')+(c.token?' token':'')+(im(c)?' hasimg':'')+'" data-z="'+z+'" data-id="'+c.id+'"><span>'+esc(c.name)+'</span>'+(im(c)?'<img src="'+esc(im(c))+'" alt="" draggable="false">':'')+'<div class="card-name-label">'+esc(c.name)+'</div>'+(im(c)?'<div class="card-view-shortcut" title="Visualizar carta">'+MAG+'</div>':'')+(!g&&c.pt?'<i>'+esc(c.pt)+'</i>':'')+(!g&&c.n?'<b>x'+c.n+'</b>':'')+'</button>'}
 function place(){var s=$('#sheet');
@@ -314,6 +335,7 @@ function sheet(title,html){$('#sheet').innerHTML='<h2>'+esc(title)+'</h2>'+html;
 function close(){document.body.classList.remove('open')}
 var acts=[];
 function actBtn(label,fn,cls){acts.push(fn);return '<button class="act '+(cls||'')+'" data-a="'+(acts.length-1)+'">'+esc(label)+'</button>'}
+function iconAct(label,icon,fn){acts.push(fn);return '<button class="act icon-act" title="'+esc(label)+'" aria-label="'+esc(label)+'" data-a="'+(acts.length-1)+'">'+icon+'</button>'}
 function run(fn,keep){snap();fn();if(!keep)close();render()}
 function viewCard(c){var u=im(c);if(!u){toast('Imagem indisponível');return}clearTimeout(tapT);tapT=0;close();var v=$('#cardViewer');v.querySelector('img').src=u;v.querySelector('img').alt=c.name;v.hidden=false;$('#cardViewerClose').focus()}
 function closeViewer(){$('#cardViewer').hidden=true;$('#cardViewer img').removeAttribute('src')}
@@ -321,18 +343,21 @@ $('#cardViewer').addEventListener('click',function(e){closeViewer()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#cardViewer').hidden){e.preventDefault();closeViewer()}});
 function viewAct(c){acts.push(function(){viewCard(c)});return '<button class="act view-act" title="Visualizar carta" aria-label="Visualizar carta" data-a="'+(acts.length-1)+'">'+MAG+'</button>'}
 var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
+var COPYPLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1M14.5 11.5v6M11.5 14.5h6"/></svg>';
+var FAN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="10" height="15" rx="1.5" transform="rotate(-22 8 18)"/><rect x="11" y="5" width="10" height="15" rx="1.5" transform="rotate(22 16 18)"/><rect x="7" y="3" width="10" height="16" rx="1.5" fill="var(--bg)"/></svg>';
+var PLUSCOUNTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>';
+var MINUSCOUNTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>';
 function cardSheet(c,z,back){acts=[];var h='<div class="grid">';
   h+=viewAct(c);
   if(['bf','ld','ar'].indexOf(z)>=0){
-    h+=actBtn('+ x1',function(){run(function(){c.n=(c.n||0)+1})});
-    acts.push(function(){run(function(){c.n=(c.n||0)-1})});
-    h+='<button class="act counter-remove" title="Excluir x1" aria-label="Excluir x1" data-a="'+(acts.length-1)+'">'+TRASH+' x1</button>';
-    h+=actBtn('+1/+1',function(){ptSheet(c)});
-    h+=actBtn('cópia',function(){run(function(){var k=mk(c.name);k.token=1;S[z].push(k)})});
+    h+=iconAct('Adicionar marcador x1',PLUSCOUNTER+' x1',function(){run(function(){c.n=(c.n||0)+1})});
+    h+=iconAct('Remover marcador x1',MINUSCOUNTER+' x1',function(){run(function(){c.n=(c.n||0)-1})});
+    h+=iconAct('Poder/Resistência','+1/+1',function(){ptSheet(c)});
+    h+=iconAct('Criar cópia',COPYPLUS,function(){run(function(){var k=mk(c.name);k.token=1;S[z].push(k)})});
   }
-  [['hand','> mão'],['gy','> cemitério'],['ex','> exílio']].concat(c.cmd?[['cz','> z. de comando']]:[]).forEach(function(d){if(d[0]!==z)h+=actBtn(d[1],function(){run(function(){mv(c,z,d[0])})})});
-  h+=actBtn('> topo deck',function(){run(function(){mv(c,z,'lib','top')})});
-  h+=actBtn('> final deck',function(){run(function(){mv(c,z,'lib','bottom')})});
+  [['hand','> mão'],['gy','> cemitério'],['ex','> exílio']].concat(c.cmd?[['cz','> z. de comando']]:[]).forEach(function(d){if(d[0]!==z){var fn=function(){run(function(){mv(c,z,d[0])})};h+=d[0]==='gy'?iconAct('Mover para o cemitério',SKULL,fn):d[0]==='ex'?iconAct('Mover para o exílio',BAN,fn):d[0]==='hand'?iconAct('Mover para a mão',FAN,fn):actBtn(d[1],fn)}});
+  h+=iconAct('Topo do deck',TOP,function(){run(function(){mv(c,z,'lib','top')})});
+  h+=iconAct('Final do deck',BOTTOM,function(){run(function(){mv(c,z,'lib','bottom')})});
   if(c.token)h+=actBtn('deletar token',function(){run(function(){mv(c,z,'gy')})},'d');
   if(z!=='tr'){acts.push(function(){run(function(){mv(c,z,'tr')})});h+='<button class="act d trash-act trash-last" title="Mover para o lixo" aria-label="Mover para o lixo" data-a="'+(acts.length-1)+'">'+TRASH+'</button>'}
   sheet(c.name,h+'</div>')}
