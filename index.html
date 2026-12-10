@@ -219,7 +219,7 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
 <div id="toast"></div>
 <script>
 var $=function(s){return document.querySelector(s)};
-var S=null,hist=[],uid=0,libN=5,px=0,py=0,tapT=0,tapId=0,redo=[],IMG={},BAD={},CURDECK=null,GH_REPO='';
+var S=null,hist=[],uid=0,libN=null,px=0,py=0,tapT=0,tapId=0,redo=[],IMG={},BAD={},CURDECK=null,GH_REPO='';
 var NAMES={lib:'deck',gy:'cemitério',ex:'exílio',hand:'mão',bf:'campo',ld:'terrenos',ar:'artefatos',tr:'lixo',cz:'commando'};
 var SAMPLE="3 Lightning Bolt\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lava Spike\n4 Rift Bolt\n4 Skullcrack\n4 Boros Charm\n4 Searing Blaze\n4 Light Up the Stage\n20 Mountain";
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -344,33 +344,31 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#cardVi
 function viewAct(c){acts.push(function(){viewCard(c)});return '<button class="act view-act" title="Visualizar carta" aria-label="Visualizar carta" data-a="'+(acts.length-1)+'">'+MAG+'</button>'}
 var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
 var COPYPLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1M14.5 11.5v6M11.5 14.5h6"/></svg>';
-var FAN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="10" height="15" rx="1.5" transform="rotate(-22 8 18)"/><rect x="11" y="5" width="10" height="15" rx="1.5" transform="rotate(22 16 18)"/><rect x="7" y="3" width="10" height="16" rx="1.5" fill="var(--bg)"/></svg>';
+var HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V7a2 2 0 0 0-4 0v3M14 10V4a2 2 0 0 0-4 0v6M10 9V6a2 2 0 0 0-4 0v8l-1.5-1.5a2 2 0 0 0-3 2.6l4 5A6 6 0 0 0 10 22h5a7 7 0 0 0 7-7v-4a2 2 0 0 0-4 0v2"/></svg>';
 var PLUSCOUNTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>';
 var MINUSCOUNTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>';
 function cardSheet(c,z,back){acts=[];var h='<div class="grid">';
-  h+=viewAct(c);
   if(['bf','ld','ar'].indexOf(z)>=0){
     h+=iconAct('Adicionar marcador x1',PLUSCOUNTER+' x1',function(){run(function(){c.n=(c.n||0)+1})});
     h+=iconAct('Remover marcador x1',MINUSCOUNTER+' x1',function(){run(function(){c.n=(c.n||0)-1})});
     h+=iconAct('Poder/Resistência','+1/+1',function(){ptSheet(c)});
     h+=iconAct('Criar cópia',COPYPLUS,function(){run(function(){var k=mk(c.name);k.token=1;S[z].push(k)})});
   }
-  [['hand','> mão'],['gy','> cemitério'],['ex','> exílio']].concat(c.cmd?[['cz','> z. de comando']]:[]).forEach(function(d){if(d[0]!==z){var fn=function(){run(function(){mv(c,z,d[0])})};h+=d[0]==='gy'?iconAct('Mover para o cemitério',SKULL,fn):d[0]==='ex'?iconAct('Mover para o exílio',BAN,fn):d[0]==='hand'?iconAct('Mover para a mão',FAN,fn):actBtn(d[1],fn)}});
+  [['hand','> mão'],['gy','> cemitério'],['ex','> exílio']].concat(c.cmd?[['cz','> z. de comando']]:[]).forEach(function(d){if(d[0]!==z){var fn=function(){run(function(){mv(c,z,d[0])})};h+=d[0]==='gy'?iconAct('Mover para o cemitério',SKULL,fn):d[0]==='ex'?iconAct('Mover para o exílio',BAN,fn):d[0]==='hand'?iconAct('Mover para a mão',HAND,fn):actBtn(d[1],fn)}});
+  h+=viewAct(c);
   h+=iconAct('Topo do deck',TOP,function(){run(function(){mv(c,z,'lib','top')})});
   h+=iconAct('Final do deck',BOTTOM,function(){run(function(){mv(c,z,'lib','bottom')})});
   if(c.token)h+=actBtn('deletar token',function(){run(function(){mv(c,z,'gy')})},'d');
-  if(z!=='tr'){acts.push(function(){run(function(){mv(c,z,'tr')})});h+='<button class="act d trash-act trash-last" title="Mover para o lixo" aria-label="Mover para o lixo" data-a="'+(acts.length-1)+'">'+TRASH+'</button>'}
   sheet(c.name,h+'</div>')}
 function zoneSheet(z){var a=S[z].slice(),note='';
-  if(z==='lib'){acts=[];var h='<div class="seg">';[1,3,5,10,0].forEach(function(n){h+='<button class="chip'+(libN===n?' on':'')+'" data-n="'+n+'">'+(n||'All')+'</button>'});h+='</div>';
-    if(libN)a=a.slice(0,libN);note=h}
+  if(z==='lib'){acts=[];var h='<div class="seg">';[1,3,5,10,0].forEach(function(n){h+='<button class="chip'+(libN===n?' on':'')+'" data-n="'+n+'"'+(n===0?' title="Todas as cartas" aria-label="Todas as cartas"':'')+'>'+(n||'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:middle" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>')+'</button>'});h+='</div>';
+    if(libN===null){sheet(NAMES[z]+' ('+S[z].length+')',h);return}if(libN)a=a.slice(0,libN);note=h}
   sheet(NAMES[z]+' ('+S[z].length+')',note+(a.length?a.map(function(c){return '<button class="row" data-z="'+z+'" data-id="'+c.id+'" data-from="zone">'+esc(c.name)+'</button>'}).join(''):'<p class="empty">Empty</p>'))}
 function moreSheet(){acts=[];var h='<div class="grid">';
   h+=actBtn('embaralhar deck',function(){run(function(){shuffle(S.lib)});toast('Deck embaralhado')});
   h+=actBtn('mulligan',function(){run(function(){var all=S.lib.concat(S.hand,S.bf,S.ld,S.ar,S.tr,S.gy,S.ex,S.cz);S.cz=all.filter(function(c){return c.cmd});S.lib=all.filter(function(c){return!c.token&&!c.cmd});S.hand=[];S.bf=[];S.ld=[];S.ar=[];S.tr=[];S.gy=[];S.ex=[];shuffle(S.lib);S.mull++;draw(7,1)});toast('Put '+S.mull+' on the bottom (tap card, Library bottom)')});
   h+=actBtn('olhar 3 do topo',function(){libN=3;zoneSheet('lib')});
   h+=actBtn('+ token',tokenSheet);
-  h+=actBtn('lixo ('+S.tr.length+')',function(){zoneSheet('tr')});
   
   h+=actBtn('editar deck',deckSheet);
   h+=actBtn('Nova partida',function(){close();newGame(CURDECK||parse(SAMPLE))},'d');
@@ -413,7 +411,7 @@ document.addEventListener('click',function(e){
   else if(k==='undo'){if(hist.length){redo.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}else toast('Nada para desfazer')}
   else if(k==='redo'){if(redo.length){hist.push(JSON.stringify(S));S=JSON.parse(redo.pop());render()}else toast('Nada para refazer')}
   else if(k==='more')moreSheet();
-  else zoneSheet(k)});
+  else {if(k==='lib')libN=null;zoneSheet(k)}});
 $('#veil').onclick=close;
 (function(){var sx=0,sy=0;
   function st(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY}
