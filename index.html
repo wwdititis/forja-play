@@ -183,6 +183,11 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
   #low{display:flex;flex:2;border-top:2px solid #000}
   #ald{border-left:0}
 }
+/* Card context header and history controls */
+.sheet-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#sheet .sheet-card-header h2{margin:0;min-width:0;overflow-wrap:anywhere;flex:1}
+.sheet-card-header .view-act{flex:none;min-width:34px;width:34px;min-height:34px;height:34px;padding:0}
+#turn .lb{display:grid;place-items:center;padding:0}
 </style>
 </head>
 <body>
@@ -192,7 +197,7 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:au
     <button id="life" aria-label="Edit life total">40</button>
     <button class="lb" data-l="1">+1</button><button class="lb" data-l="5">+5</button>
   </div>
-  <div id="turn"><button class="lb" data-t="undo" aria-label="Undo">↶</button><button class="lb" data-t="redo" aria-label="Redo">↷</button></div>
+  <div id="turn"><button class="lb" data-t="undo" title="Desfazer" aria-label="Desfazer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.7 3L3 8M3 3v5h5M12 7v5l4 2"/></svg></button><button class="lb" data-t="redo" title="Refazer" aria-label="Refazer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7a9 9 0 1 0 1 9M21 3v5h-5"/></svg></button></div>
 </div>
 <div id="field">
   <div id="battleRow">
@@ -259,7 +264,7 @@ function pickFolder(f){close();toast('Loading '+f+'\u2026');
 // Local deck import: browsers require permission to read a directory on disk.
 var LOCAL=location.protocol==='file:', LOCAL_FILES={};
 function localDeckPicker(){
-  sheet('Choose a local deck','<p class="note">Select the decks folder next to index.html.</p><input id="localFiles" type="file" webkitdirectory multiple><div id="dk"></div><button class="act" id="pt">Paste deck list</button>');
+  sheet('Escolha pasta de decks,'<p class="note">Select the decks folder next to index.html.</p><input id="localFiles" type="file" webkitdirectory multiple><div id="dk"></div><button class="act" id="pt">Paste deck list</button>');
   $('#pt').onclick=textDeckSheet;
   $('#localFiles').onchange=function(e){
     LOCAL_FILES={};
@@ -289,7 +294,7 @@ function pickLocalFolder(f){
 }
 function deckSheet(){
   if(LOCAL){localDeckPicker();return}
-  sheet('Escolha um deck','<div id="dk"><p class="note">Loading decks\u2026</p></div><div class="grid"><button class="act" id="pt">Colar lista de deck</button></div>');
+  sheet('Escolha um deck','<div id="dk"><p class="note">Loading decks\u2026</p></div><div class="grid"><button class="act" id="pt">Paste deck list</button></div>');
   $('#pt').onclick=textDeckSheet;
   ghList('decks').then(function(j){var el=$('#dk');if(!el)return;
     var fs=j.filter(function(x){return x.type==='dir'}).map(function(x){return x.name});
@@ -331,7 +336,7 @@ function place(){var s=$('#sheet');
   if(!matchMedia('(min-width:900px) and (hover:hover)').matches){s.style.left=s.style.top='';return}
   var W=innerWidth,H=innerHeight,w=s.offsetWidth,h=s.offsetHeight,x=(px||W/2)+8,y=(py||H/2)+8;
   s.style.left=Math.max(8,Math.min(x,W-w-8))+'px';s.style.top=Math.max(8,Math.min(y,H-h-8))+'px'}
-function sheet(title,html){$('#sheet').innerHTML='<h2>'+esc(title)+'</h2>'+html;document.body.classList.add('open');place()}
+function sheet(title,html,headerAction){$('#sheet').innerHTML=headerAction?'<div class="sheet-card-header"><h2>'+esc(title)+'</h2>'+headerAction+'</div>'+html:'<h2>'+esc(title)+'</h2>'+html;document.body.classList.add('open');place()}
 function close(){document.body.classList.remove('open')}
 var acts=[];
 function actBtn(label,fn,cls){acts.push(fn);return '<button class="act '+(cls||'')+'" data-a="'+(acts.length-1)+'">'+esc(label)+'</button>'}
@@ -355,11 +360,10 @@ function cardSheet(c,z,back){acts=[];var h='<div class="grid">';
     h+=iconAct('Criar cópia',COPYPLUS,function(){run(function(){var k=mk(c.name);k.token=1;S[z].push(k)})});
   }
   [['hand','> mão'],['gy','> cemitério'],['ex','> exílio']].concat(c.cmd?[['cz','> z. de comando']]:[]).forEach(function(d){if(d[0]!==z){var fn=function(){run(function(){mv(c,z,d[0])})};h+=d[0]==='gy'?iconAct('Mover para o cemitério',SKULL,fn):d[0]==='ex'?iconAct('Mover para o exílio',BAN,fn):d[0]==='hand'?iconAct('Mover para a mão',HAND,fn):actBtn(d[1],fn)}});
-  h+=viewAct(c);
   h+=iconAct('Topo do deck',TOP,function(){run(function(){mv(c,z,'lib','top')})});
   h+=iconAct('Final do deck',BOTTOM,function(){run(function(){mv(c,z,'lib','bottom')})});
   if(c.token)h+=actBtn('deletar token',function(){run(function(){mv(c,z,'gy')})},'d');
-  sheet(c.name,h+'</div>')}
+  sheet(c.name,h+'</div>',viewAct(c))}
 function zoneSheet(z){var a=S[z].slice(),note='';
   if(z==='lib'){acts=[];var h='<div class="seg">';[1,3,5,10,0].forEach(function(n){h+='<button class="chip'+(libN===n?' on':'')+'" data-n="'+n+'"'+(n===0?' title="Todas as cartas" aria-label="Todas as cartas"':'')+'>'+(n||'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:middle" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>')+'</button>'});h+='</div>';
     if(libN===null){sheet(NAMES[z]+' ('+S[z].length+')',h);return}if(libN)a=a.slice(0,libN);note=h}
